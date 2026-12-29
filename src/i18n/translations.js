@@ -1818,6 +1818,10 @@ const Translations = (() => {
   Object.assign(I18N.en, { reflectMisses: '{n} expected misses' });
   Object.assign(I18N.pt, { reflectMisses: '{n} erros esperados' });
   Object.assign(I18N.ja, { reflectMisses: '予想される間違い {n} 問' });
+  /* flight plan page (header button, personal app only) */
+  Object.assign(I18N.en, { flightPlanShort: 'Flight plan', flightPlanTitle: 'Open the flight plan (study and training calendar)' });
+  Object.assign(I18N.pt, { flightPlanShort: 'Plano de voo', flightPlanTitle: 'Abrir o plano de voo (calendário de estudo e treinos)' });
+  Object.assign(I18N.ja, { flightPlanShort: '飛行計画', flightPlanTitle: '飛行計画を開く（学習とトレーニングのカレンダー）' });
   /* user guide (header button and tour) */
   Object.assign(I18N.en, { docsShort: 'Docs', docsTitle: 'Open the user guide (new tab)' });
   Object.assign(I18N.pt, { docsShort: 'Documentação', docsTitle: 'Abrir a documentação (nova aba)' });

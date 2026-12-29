@@ -6587,18 +6587,18 @@ svg.tick {
 }
 /* tablets: icon only, so the header tools stay on one line */
 @media (max-width: 1279px) {
-  .docsbtn {
+  .docsbtn:not(.planbtn) {
     width: 36px;
     padding: 0;
     justify-content: center;
   }
-  .docsbtn span {
+  .docsbtn:not(.planbtn) span {
     display: none;
   }
 }
 @media (max-width: 640px) {
   /* phone: icon only, in the title row left of the gear */
-  .tools > .docsbtn {
+  .tools > .docsbtn:not(.planbtn) {
     position: absolute;
     top: 0;
     right: 142px;
@@ -6608,7 +6608,7 @@ svg.tick {
     justify-content: center;
     border-radius: 7px;
   }
-  .docsbtn span {
+  .docsbtn:not(.planbtn) span {
     display: none;
   }
   .docsbtn svg {
@@ -6617,7 +6617,7 @@ svg.tick {
   }
 }
 @media (max-width: 399px) {
-  .tools > .docsbtn {
+  .tools > .docsbtn:not(.planbtn) {
     position: static;
     flex: 0 0 44px;
     width: auto;
@@ -6638,7 +6638,7 @@ svg.tick {
   .tools > button.gear {
     width: 34px;
   }
-  .tools > .docsbtn {
+  .tools > .docsbtn:not(.planbtn) {
     right: 138px;
     width: 34px;
   }
@@ -7037,7 +7037,7 @@ svg.tick {
     display: none !important;
   }
   #langSel,
-  .tools > .docsbtn,
+  .tools > .docsbtn:not(.planbtn),
   .tools > button.gear {
     position: absolute !important;
     top: 0;
@@ -7066,7 +7066,7 @@ svg.tick {
   .tools > button.gear {
     right: 46px;
   }
-  .tools > .docsbtn {
+  .tools > .docsbtn:not(.planbtn) {
     right: 92px;
   }
   .tools > button.gear svg,
@@ -7081,15 +7081,34 @@ svg.tick {
     padding-right: 140px;
   }
   #langSel,
-  .tools > .docsbtn,
+  .tools > .docsbtn:not(.planbtn),
   .tools > button.gear {
     width: 36px !important;
   }
   .tools > button.gear {
     right: 41px;
   }
-  .tools > .docsbtn {
+  .tools > .docsbtn:not(.planbtn) {
     right: 82px;
+  }
+}
+
+/* ===== flight plan button (header, personal app): icon only where the label would wrap the header ===== */
+@media (max-width: 640px) {
+  .tools > .planbtn {
+    height: 32px;
+    min-height: 32px;
+    font-size: 12px;
+  }
+}
+@media (min-width: 900px) and (max-width: 1279px), (min-width: 1300px) and (max-width: 1439px) {
+  .planbtn {
+    width: 36px;
+    padding: 0;
+    justify-content: center;
+  }
+  .planbtn span {
+    display: none;
   }
 }
 
@@ -8579,6 +8598,7 @@ svg.tick {
       <span class="demo" id="demoBadge" data-t="demo"></span>
       <span class="sep" id="demoSep"></span>
       <button id="syncChip" class="syncchip" type="button"><i></i><span></span></button>
+      <a class="docsbtn planbtn" id="planLink" href="https://matheuscgh-ops.github.io/ppl-flight-deck/plano/" data-tt="flightPlanTitle"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M21 16v-2l-8-5V3.500a1.500 1.500 0 0 0-3 0V9l-8 5v2l8-2.500V19l-2 1.500V22l3.500-1 3.500 1v-1.500L13 19v-5.500l8 2.500z"/></svg><span data-t="flightPlanShort"></span></a>
       <a class="docsbtn" id="docsLink" href="https://matheuscgh-ops.github.io/ppl-flight-deck/docs/" target="_blank" rel="noopener" data-tt="docsTitle"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M21 4.5c-1.6-.9-3.6-1.3-5.5-1.3-1.4 0-2.7.3-3.5.9-.8-.6-2.1-.9-3.5-.9-1.9 0-3.9.4-5.5 1.3V19c1.6-.8 3.6-1.2 5.5-1.2 1.4 0 2.7.3 3.5.9.8-.6 2.1-.9 3.5-.9 1.9 0 3.9.4 5.5 1.2V4.5zM11 17.1c-.8-.3-1.7-.4-2.5-.4-1.5 0-3 .3-4.5.8V5.6c1.3-.6 2.9-.9 4.5-.9.9 0 1.8.1 2.5.4v12zm9 .4c-1.5-.5-3-.8-4.5-.8-.8 0-1.7.1-2.5.4v-12c.7-.3 1.6-.4 2.5-.4 1.6 0 3.2.3 4.5.9v11.9z"/></svg><span data-t="docsShort"></span></a>
       <select id="langSel" aria-label="Language"><option value="en">🇺🇸</option><option value="pt">🇧🇷</option><option value="ja">🇯🇵</option></select>
       <div class="flags" role="group" aria-label="Language">
@@ -11096,6 +11116,10 @@ const Translations = (() => {
   Object.assign(I18N.en, { reflectMisses: '{n} expected misses' });
   Object.assign(I18N.pt, { reflectMisses: '{n} erros esperados' });
   Object.assign(I18N.ja, { reflectMisses: '予想される間違い {n} 問' });
+  /* flight plan page (header button, personal app only) */
+  Object.assign(I18N.en, { flightPlanShort: 'Flight plan', flightPlanTitle: 'Open the flight plan (study and training calendar)' });
+  Object.assign(I18N.pt, { flightPlanShort: 'Plano de voo', flightPlanTitle: 'Abrir o plano de voo (calendário de estudo e treinos)' });
+  Object.assign(I18N.ja, { flightPlanShort: '飛行計画', flightPlanTitle: '飛行計画を開く（学習とトレーニングのカレンダー）' });
   /* user guide (header button and tour) */
   Object.assign(I18N.en, { docsShort: 'Docs', docsTitle: 'Open the user guide (new tab)' });
   Object.assign(I18N.pt, { docsShort: 'Documentação', docsTitle: 'Abrir a documentação (nova aba)' });

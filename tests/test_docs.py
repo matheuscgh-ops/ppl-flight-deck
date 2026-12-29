@@ -69,8 +69,14 @@ with sync_playwright() as p:
             check(f'{tag}: the docs button opens in a new tab, safely', pg.get_attribute('#docsLink', 'target') == '_blank' and 'noopener' in pg.get_attribute('#docsLink', 'rel'))
             r = ev("(()=>{const e=document.getElementById('docsLink'),r=e.getBoundingClientRect();return {v:e.offsetParent!==null,l:r.left,r:r.right,t:r.top,b:r.bottom,w:r.width}})()")
             check(f'{tag}: the docs button is visible and inside the screen', r['v'] and r['l'] >= 0 and r['r'] <= W and r['w'] >= 30, r)
+            # the flight plan button: personal app only
+            if f == 'index':
+                check(f'{tag}: the flight plan button opens the plan page', pg.get_attribute('#planLink', 'href') == 'https://matheuscgh-ops.github.io/ppl-flight-deck/plano/' and pg.is_visible('#planLink'))
+                check(f'{tag}: the flight plan button has a name for screen readers', bool(pg.get_attribute('#planLink', 'aria-label')))
+            else:
+                check(f'{tag}: the demo has no flight plan button', pg.query_selector('#planLink') is None)
             # no overlap with the other header controls
-            boxes = ev("""[...document.querySelectorAll('#docsLink,#setOpen,.flags,#langSel,.brand,#syncChip,#demoBadge,.tabs')].filter(e=>e.offsetParent!==null&&getComputedStyle(e).display!=='none').map(e=>{let r=e.getBoundingClientRect();if(e.classList.contains('brand')){const g=document.createRange();g.selectNodeContents(e);r=g.getBoundingClientRect()}return [e.id||e.className,r.left,r.top,r.right,r.bottom]})""")
+            boxes = ev("""[...document.querySelectorAll('#docsLink,#planLink,#setOpen,.flags,#langSel,.brand,#syncChip,#demoBadge,.tabs')].filter(e=>e.offsetParent!==null&&getComputedStyle(e).display!=='none').map(e=>{let r=e.getBoundingClientRect();if(e.classList.contains('brand')){const g=document.createRange();g.selectNodeContents(e);r=g.getBoundingClientRect()}return [e.id||e.className,r.left,r.top,r.right,r.bottom]})""")
             d = [x for x in boxes if x[0] == 'docsLink'][0]
             over = [x[0] for x in boxes if x[0] != 'docsLink' and not (x[3] <= d[1] + 0.5 or x[1] >= d[3] - 0.5 or x[4] <= d[2] + 0.5 or x[2] >= d[4] - 0.5)]
             check(f'{tag}: the docs button overlaps nothing in the header', not over, over)

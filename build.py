@@ -23,6 +23,7 @@ Every markup replacement must match exactly once.
 Usage: python3 build.py
 """
 import os
+import re
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(ROOT, 'src')
@@ -119,7 +120,10 @@ def build_personal():
 def demo_markup():
     """HTML-only differences of the demo (the JavaScript differences come from BUILD.demo and the data module)."""
     demo_tour = read('demo', 'tour.html')
+    # the flight plan is a personal page: the demo has no button to it
+    plan_link = re.search(r'<a [^>]*id="planLink".*?</a>\s*', read('index.html')).group(0)
     return [
+        (plan_link, ''),
         ('<title>PPL Progress</title>', '<title>PPL Progress — Demo</title>'),
         ('</style>', '.demotag{font-style:normal;font-size:.45em;vertical-align:middle;letter-spacing:.08em;color:#ffd08a;background:#3d2b14;border:1px solid #6b4a1c;border-radius:6px;padding:2px 7px;margin-left:6px}\n#syncChip{display:none!important}\n</style>'),
         ('<div class="brand">PPL <span>/</span> PROGRESS</div>', '<div class="brand">PPL <span>/</span> PROGRESS <em class="demotag">DEMO</em></div>'),

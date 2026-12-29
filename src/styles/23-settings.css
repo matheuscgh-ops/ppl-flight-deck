@@ -220,18 +220,18 @@
 }
 /* tablets: icon only, so the header tools stay on one line */
 @media (max-width: 1279px) {
-  .docsbtn {
+  .docsbtn:not(.planbtn) {
     width: 36px;
     padding: 0;
     justify-content: center;
   }
-  .docsbtn span {
+  .docsbtn:not(.planbtn) span {
     display: none;
   }
 }
 @media (max-width: 640px) {
   /* phone: icon only, in the title row left of the gear */
-  .tools > .docsbtn {
+  .tools > .docsbtn:not(.planbtn) {
     position: absolute;
     top: 0;
     right: 142px;
@@ -241,7 +241,7 @@
     justify-content: center;
     border-radius: 7px;
   }
-  .docsbtn span {
+  .docsbtn:not(.planbtn) span {
     display: none;
   }
   .docsbtn svg {
@@ -250,7 +250,7 @@
   }
 }
 @media (max-width: 399px) {
-  .tools > .docsbtn {
+  .tools > .docsbtn:not(.planbtn) {
     position: static;
     flex: 0 0 44px;
     width: auto;
@@ -271,7 +271,7 @@
   .tools > button.gear {
     width: 34px;
   }
-  .tools > .docsbtn {
+  .tools > .docsbtn:not(.planbtn) {
     right: 138px;
     width: 34px;
   }
@@ -670,7 +670,7 @@
     display: none !important;
   }
   #langSel,
-  .tools > .docsbtn,
+  .tools > .docsbtn:not(.planbtn),
   .tools > button.gear {
     position: absolute !important;
     top: 0;
@@ -699,7 +699,7 @@
   .tools > button.gear {
     right: 46px;
   }
-  .tools > .docsbtn {
+  .tools > .docsbtn:not(.planbtn) {
     right: 92px;
   }
   .tools > button.gear svg,
@@ -714,14 +714,33 @@
     padding-right: 140px;
   }
   #langSel,
-  .tools > .docsbtn,
+  .tools > .docsbtn:not(.planbtn),
   .tools > button.gear {
     width: 36px !important;
   }
   .tools > button.gear {
     right: 41px;
   }
-  .tools > .docsbtn {
+  .tools > .docsbtn:not(.planbtn) {
     right: 82px;
+  }
+}
+
+/* ===== flight plan button (header, personal app): icon only where the label would wrap the header ===== */
+@media (max-width: 640px) {
+  .tools > .planbtn {
+    height: 32px;
+    min-height: 32px;
+    font-size: 12px;
+  }
+}
+@media (min-width: 900px) and (max-width: 1279px), (min-width: 1300px) and (max-width: 1439px) {
+  .planbtn {
+    width: 36px;
+    padding: 0;
+    justify-content: center;
+  }
+  .planbtn span {
+    display: none;
   }
 }
