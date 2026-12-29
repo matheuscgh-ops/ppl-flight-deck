@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Plano de voo até março</title>
-<meta name="claude:search" content="Calendário ilustrado em português, de 28 de dezembro a 28 de março, que volta à rotina em camadas como um voo: táxi, decolagem, subida, cruzeiro e pouso no dia da prova de PPL. Toque num dia para ver estudo, dia livre ou o treino, com exercícios, cargas e distância, e marcar como feito. Planner, cronograma de estudos e treinos, com céu colorido e um avião na data de hoje.">
+<meta name="claude:search" content="Calendário ilustrado em português, de 28 de dezembro a 28 de março, que volta à rotina em camadas como um voo: táxi, decolagem, subida, cruzeiro e pouso no dia da prova de PPL. Toque num dia para ver a seção do livro Jeppesen Private Pilot a estudar, dia livre ou o treino, com exercícios, cargas e distância, e marcar como feito. Planner, cronograma de estudos e treinos, com céu colorido e um avião na data de hoje.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap">
 <style>
 :root{color-scheme:light dark;--ink:light-dark(#0b2038,#eef5fc);--cell:light-dark(#ffffff,#13263c);--sky:light-dark(#4db2f2,#0d3a63);--sky2:light-dark(#ffd2a6,#7a4a52);--ground:light-dark(#3c4552,#1d2530);
@@ -86,12 +86,21 @@ section h2 small{display:block;font-size:16px;font-weight:500;margin-bottom:4px}
 </style>
 <div class="band key"><p>Toque num dia para ver o que cabe nele e marcar como feito.</p><ul id="key"></ul></div>
 <main>
-<section class="band p1"><h2><small>28 dez a 3 jan</small>Táxi</h2><p>Só trabalho e sono. Estudo, apenas se der vontade.</p><div data-p="0"></div></section>
+<section class="band p1"><h2><small>28 dez a 3 jan</small>Táxi</h2><p>Só trabalho e sono. Se der vontade, siga a Parte III do livro no seu ritmo.</p><div data-p="0"></div></section>
 <section class="band p2"><h2><small>4 a 17 jan</small>Decolagem</h2><p>4 dias de estudo, de 45 a 60 min, e 2 treinos leves por semana.</p><div data-p="1"></div></section>
 <section class="band p3"><h2><small>18 jan a 14 fev</small>Subida</h2><p>5 dias de estudo e 3 treinos por semana. Simulado a cada 2 semanas.</p><div data-p="2"></div></section>
-<section class="band p4"><h2><small>15 fev a 12 mar</small>Cruzeiro e pouso</h2><p>Simulados e pontos fracos. Os 3 treinos ficam, sem aumentar. A última semana é leve.</p><div data-p="3"></div></section>
+<section class="band p4"><h2><small>15 fev a 12 mar</small>Cruzeiro e pouso</h2><p>Últimos capítulos, simulados e pontos fracos. Os 3 treinos ficam, sem aumentar. A última semana é leve.</p><div data-p="3"></div></section>
 <section class="band p5"><h2><small>13 a 28 mar</small>No pátio</h2><p>Primeiro a folga. Só depois a rotina completa: 3 de academia e 2 de corrida.</p><div data-p="4"></div></section>
 </main>
+
+<style>
+.book{background:light-dark(#fff,#0f1f31)}
+.book h3{margin:20px 0 6px;font-size:18px;font-weight:600}
+.book ol{list-style:none;margin:0;padding:0;display:grid;gap:6px;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}
+.ch{appearance:none;width:100%;border:0;border-radius:10px;font:inherit;text-align:start;color:var(--ink);background:light-dark(#dff0fc,#173250);padding:10px 14px;min-height:44px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.ch span:last-child{flex:none;font-weight:600;font-size:15px}.ch:focus-visible{outline:3px solid var(--exam);outline-offset:2px}
+</style>
+<section class="band book"><h2>O livro no calendário</h2><p>1 dia e meio nas seções mais densas, 1 dia ou menos nas que você já domina mais. Toque num capítulo para ir ao dia em que ele começa.</p><div id="book"></div></section>
 
 <style>
 .rules{background:var(--cell);display:grid;gap:22px 36px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
@@ -104,7 +113,7 @@ section h2 small{display:block;font-size:16px;font-weight:500;margin-bottom:4px}
 <div><h3>Dor no treino</h3><p>Dor aguda ou que piora não é cansaço. Pare e pule o próximo treino.</p></div>
 <div><h3>Camada difícil</h3><p>Repita a semana antes de adicionar a próxima.</p></div>
 <div><h3>Toda noite</h3><p>Na cama às 23h30, meia-noite no máximo.</p></div>
-<small>A prova em 12/mar, a folga e os temas de cada semana são sugestões, assim como os treinos e as cargas. Os checks que você marca ficam só neste navegador. Troque os temas pelas suas categorias mais fracas. <span id="sync"></span></small>
+<small>A prova em 12/mar, a folga e a ordem dos capítulos são sugestões, assim como os treinos e as cargas. Os checks que você marca ficam só neste navegador. As seções 1A, 1B e 1D ficaram fora do cronograma. <span id="sync"></span></small>
 </footer>
 
 <script>
@@ -112,13 +121,13 @@ section h2 small{display:block;font-size:16px;font-weight:500;margin-bottom:4px}
 const $=s=>document.querySelector(s),ic=k=>`<svg class="i ${k}" aria-hidden="true"><use href="#${k}"/></svg>`;
 const N={study:'Estudo',gym:'Academia',run:'Corrida',rest:'Livre',admin:'Burocracia',sim:'Simulado',sleep:'Sono',off:'Folga',exam:'Prova'};
 $('#key').innerHTML=Object.keys(N).map(k=>`<li>${ic(k).replace(`i ${k}`,'i')}${N[k]}</li>`).join('');
-const T={study:'Estudo de 45 a 60 min: 70% no tema da semana, 30% em questões misturadas.',gym:'Academia, sem buscar recorde.',run:'Corrida leve, em ritmo de conversa.',rest:'Dia livre, sem meta. Mercado, passeio ou nada.',admin:'1h para as burocracias. Acabou a hora, acabou o assunto.',sim:'Simulado completo, com tempo marcado. Depois, revise só o que errou.',sleep:'Só trabalho e dormir bem. Estudo se der vontade.',off:'Folga de verdade.',exam:'Dia da prova. Chegue descansado e pouse.'};
+const T={study:'Estudo de 45 a 60 min.',gym:'Academia, sem buscar recorde.',run:'Corrida leve, em ritmo de conversa.',rest:'Dia livre, sem meta. Mercado, passeio ou nada.',admin:'1h para as burocracias. Acabou a hora, acabou o assunto.',sim:'Simulado completo, com tempo marcado. Depois, revise só o que errou.',sleep:'Só trabalho e dormir bem. Se der vontade, continue a Parte III.',off:'Folga de verdade.',exam:'Dia da prova. Chegue descansado e pouse.'};
 const W1=['study','gym','study','study','run admin','rest','study'],W2=['study','gym study','study','gym study','run admin','rest','study'],WS=[...W2.slice(0,6),'sim'];
 const weeks=[
 [0,'',['sleep','sleep','sleep admin','sleep','rest','rest','rest']],
-[1,'Tema: weather',W1],[1,'Tema: fechar weather',W1],
-[2,'Tema: regulamentos',W2],[2,'Tema: espaço aéreo e cartas',WS],[2,'Tema: navegação e E6B',W2],[2,'Tema: performance, peso e balanceamento',WS],
-[3,'Tema: aerodinâmica e sistemas',WS],[3,'Tema: suas categorias mais fracas',WS],[3,'Tema: o que os simulados mostrarem',WS],[3,'Semana da prova: revisão leve',['study','gym','study','rest','exam','off','off']],
+[1,'Parte III: fechar o capítulo 7',W1],[1,'Parte I: capítulo 2, sistemas do avião',W1],
+[2,'Parte I: capítulo 3, aerodinâmica',W2],[2,'Parte II: capítulo 4, aeroportos, cartas e espaço aéreo',WS],[2,'Parte II: capítulo 5, ATC e rádio',W2],[2,'Parte IV: capítulo 8, performance e E6B',WS],
+[3,'Parte IV: capítulo 9, navegação',WS],[3,'Parte V: fatores humanos e cross-country',WS],[3,'Reserva: atrasos do livro e pontos fracos',WS],[3,'Semana da prova: revisão leve',['study','gym','study','rest','exam','off','off']],
 [4,'Folga',Array(7).fill('off')],[4,'Rotina completa',['gym','run','gym','run','gym','rest','rest']]];
 const X={'2026-12-30':{admin:'10 min: só confira qual burocracia tem prazo mais próximo.'},'2027-1-1':{t:'Feriado de Ano Novo'},'2027-1-18':{t:'Feriado: Martin Luther King Jr.'},
 '2027-2-28':{t:'Dia de decidir',x:'Dois simulados seguidos acima de 85%? Prova confirmada. Se não, remarque uma vez, conferindo antes o prazo.'},
@@ -139,6 +148,19 @@ const plan={'2027-1-5':['gym',A(2,8,20,8,14,'Volta com carga baixa.')],'2027-1-8
 '2027-3-9':['gym',A(2,8,25,9,16,'Só para manter. A prova é sexta.')],
 '2027-3-22':['gym',A(2,8,25,9,16,'Volta da folga.')],'2027-3-23':['run',R(5)],'2027-3-24':['gym',B(2,8,30)],'2027-3-25':['run',R(5)],'2027-3-26':['gym',A(3,8,30,11,18)]};
 for(const d in plan)(X[d]??={})[plan[d][0]]=plan[d][1];
+// Reading plan for the Jeppesen Private Pilot book: [section, part of it] per study day.
+const SEC={'1C':'Introduction to Human Factors','2A':'Airplanes','2B':'The Powerplant and Related Systems','2C':'Flight Instruments','3A':'Four Forces of Flight','3B':'Stability','3C':'Aerodynamics of Maneuvering Flight','4A':'Safety of Flight','4B':'Airports','4C':'Aeronautical Charts','4D':'Airspace','5A':'ATC Services','5B':'Radio Procedures','5C':'Sources of Flight Information','7B':'Aviation Weather Reports and Forecasts','7C':'Graphic Weather Products','7D':'Sources of Weather Information','8A':'Predicting Performance','8B':'Weight and Balance','8C':'Flight Computers','9A':'Pilotage and Dead Reckoning','9B':'VOR Navigation','9C':'Satellite Navigation (GPS)','10A':'Aviation Physiology','10B':'Single-Pilot Resource Management','11A':'The Flight Planning Process','11B':'The Flight'};
+const a1='primeira parte',a2='terminar e fazer os exercícios',al='leitura e exercícios',mix='Feche com 10 questões misturadas.',reg='Feche com 10 questões de regulamentos no ASA.';
+const read={'2027-1-4':[[['7B',a2]],reg],'2027-1-6':[[['7C',a1]],mix],'2027-1-7':[[['7C',a2],['7D',al]],''],'2027-1-10':[[],'Só questões de weather, dos capítulos 6 e 7. Se a Parte III atrasou, use este dia para terminar.'],
+'2027-1-11':[[['2A',al]],reg],'2027-1-13':[[['2B',a1]],mix],'2027-1-14':[[['2B',a2],['2C',a1]],''],'2027-1-17':[[['2C',a2]],mix],
+'2027-1-18':[[['3A',al]],reg],'2027-1-19':[[['3B',al]],mix],'2027-1-20':[[['3C',a1]],mix],'2027-1-21':[[['3C',a2]],mix],'2027-1-24':[[['4A',al]],mix],
+'2027-1-25':[[['4B',a1]],reg],'2027-1-26':[[['4B',a2],['4C',a1]],''],'2027-1-27':[[['4C',a2]],mix],'2027-1-28':[[['4D',a1]],mix],
+'2027-2-1':[[['4D',a2],['5A',a1]],reg],'2027-2-2':[[['5A',a2]],mix],'2027-2-3':[[['5B',a1]],mix],'2027-2-4':[[['5B',a2]],mix],'2027-2-7':[[['5C',al]],mix],
+'2027-2-8':[[['8A',a1]],reg],'2027-2-9':[[['8A',a2],['8B',a1]],''],'2027-2-10':[[['8B',a2]],mix],'2027-2-11':[[['8C','exercícios com o seu E6B']],mix],
+'2027-2-15':[[['9A',a1]],reg],'2027-2-16':[[['9A',a2],['9B',a1]],''],'2027-2-17':[[['9B',a2]],mix],'2027-2-18':[[['9C',al]],mix],
+'2027-2-22':[[['1C',al]],reg],'2027-2-23':[[['10A',al]],mix],'2027-2-24':[[['10B',al]],mix],'2027-2-25':[[['11A',al],['11B',al]],''],
+'2027-3-1':[[],'Regulamentos: questões do ASA e revisão dos erros. Se faltou alguma seção do livro, ela vem primeiro.'],'2027-3-2':[[],'Sua categoria mais fraca nos simulados: reler a seção e refazer as questões erradas.'],'2027-3-3':[[],'Sua segunda categoria mais fraca: reler a seção e refazer as questões erradas.'],'2027-3-4':[[],'Questões misturadas, só das que você já errou.']};
+for(const d in read){const[q,w]=read[d];(X[d]??={}).study=q.length?`<b>Livro, 45 a 60 min.</b>`+li(q.map(([c,h])=>`${c}, ${SEC[c]}: ${h}`))+w:w}
 const D=['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'],DL=['Segunda','Terça','Quarta','Quinta','Sexta','Sábado','Domingo'],M=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
 const at=n=>new Date(2026,11,28+n,12),n0=new Date(),idx=Math.round((new Date(n0.getFullYear(),n0.getMonth(),n0.getDate(),12)-at(0))/864e5);
 const info=n=>{const d=at(n),w=weeks[Math.floor(n/7)];return{d,k:w[2][n%7].split(' '),x:X[`${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`]||{},nm:`${DL[n%7]}, ${d.getDate()} ${M[d.getMonth()]}`}};
@@ -160,6 +182,10 @@ weeks.flatMap(w=>w[2]).forEach((_,n)=>{if(isDone(n))$(`[data-n="${n}"]`).ariaLab
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&new Date().toDateString()!==n0.toDateString())location.reload()});
 $('main').addEventListener('click',e=>{if(e.target.closest('#mark')){const k=iso(cur);done[k]=isDone(cur)?0:1;try{localStorage.setItem(KEY,JSON.stringify(done))}catch{}paint();return}
 const b=e.target.closest('.d');if(b)open(+b.dataset.n)});
+// Book map, in reading order: [part, [[chapter, sections, first day index, dates]]].
+const book=[['Parte III, Aviation Weather',[['7. Interpreting Weather Data','B, C, D',7,'4 a 10 jan']]],['Parte I, Fundamentals of Flight',[['2. Airplane Systems','A, B, C',14,'11 a 17 jan'],['3. Aerodynamic Principles','A, B, C',21,'18 a 21 jan'],['1. Discovering Aviation','só C',56,'22 fev']]],['Parte II, Flight Operations',[['4. The Flight Environment','A, B, C, D',27,'24 jan a 1 fev'],['5. Communication and Flight Information','A, B, C',35,'1 a 7 fev']]],['Parte IV, Performance and Navigation',[['8. Airplane Performance','A, B, C',42,'8 a 11 fev'],['9. Navigation','A, B, C',49,'15 a 18 fev']]],['Parte V, Integrating Pilot Knowledge and Skills',[['10. Applying Human Factors Principles','A, B',57,'23 a 24 fev'],['11. Flying Cross-Country','A, B',59,'25 fev']]]];
+$('#book').innerHTML=book.map(([h,c])=>`<h3>${h}</h3><ol>${c.map(([t,q,n,w])=>`<li><button class="ch" type="button" data-go="${n}"><span>${t}<br>${/^só/.test(q)?'Seção: C':'Seções: '+q}</span><span>${w}</span></button></li>`).join('')}</ol>`).join('');
+$('#book').addEventListener('click',e=>{const b=e.target.closest('.ch');if(!b)return;const n=+b.dataset.go;if(cur!==n)open(n);const t=$(`[data-n="${n}"]`);t.scrollIntoView({block:'center'});t.focus({preventScroll:true})});
 if(idx>=0&&idx<91)open(idx);
 fetch('strava.json',{cache:'no-store'}).then(x=>x.ok?x.json():Promise.reject()).then(j=>{
 for(const d in j.days){const[y,m,a]=d.split('-').map(Number);S[`${y}-${m}-${a}`]=j.days[d]}
