@@ -31,6 +31,7 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke
 <symbol id="sim" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M10 2h4"/></symbol>
 <symbol id="off" viewBox="0 0 24 24"><path d="M12 21c0-5 0-8 1-11M13 10c-2-4-6-4-9-1 4-1 6 0 9 1zM13 10c0-4 3-6 7-5-3 1-5 2-7 5zM13 10c3-1 6 1 7 5-2-3-4-4-7-5zM6 21h12"/></symbol>
 <symbol id="exam" viewBox="0 0 24 24"><path d="M12 2c1 0 1.500 1.500 1.500 3v4L22 14v2l-8.500-2.500V18l2.500 2v1.500L12 20.500 8 21.500V20l2.500-2v-4.500L2 16v-2l8.500-5V5c0-1.500.5-3 1.500-3z" fill="currentColor"/></symbol>
+<symbol id="check" viewBox="0 0 24 24"><path d="M5 13l5 5 9-11"/></symbol>
 </defs></svg>
 
 <style>
@@ -66,15 +67,20 @@ section h2 small{display:block;font-size:16px;font-weight:500;margin-bottom:4px}
 .th{font-size:15px;font-weight:600;margin:12px 0 6px}
 .d{appearance:none;border:0;font:inherit;background:var(--cell);color:var(--ink);border-radius:10px;min-height:82px;padding:6px 4px;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer}
 .d b{font-size:15px;font-weight:600;line-height:1.1;text-align:center}.d .ic{display:flex;flex-wrap:wrap;justify-content:center;gap:3px}
-.d.free{background:light-dark(#fff1bd,#4a3b10)}.d.past{opacity:.55}
+.d{position:relative}.d .nm{display:none}.d .tag{font-size:13px;font-weight:600;line-height:1;color:light-dark(#c23400,#ff9a66)}
+.d.past{background:light-dark(#d5dbe1,#243649)}.d.past .ic{opacity:.5}.d.past b{text-decoration:line-through}
+.ok{position:absolute;top:-5px;right:-4px;width:20px;height:20px;border-radius:50%;background:#0b7d46;color:#fff;display:none;place-items:center}.ok svg.i{width:13px;height:13px;stroke-width:3.5}.d.done .ok{display:grid}.d.past.done{background:light-dark(#d3efdf,#173f2c)}.d.past.done b{text-decoration:none}
+#mark{margin-top:14px;min-height:44px;padding:8px 18px;border:2px solid #0b7d46;border-radius:22px;background:none;color:light-dark(#0a6b3c,#7fe0ae);font:600 16px Outfit,system-ui,sans-serif;cursor:pointer}#mark[aria-pressed=true]{background:#0b7d46;color:#fff}#mark:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.d.free{background:light-dark(#fff1bd,#4a3b10)}
 .d.big{background:var(--exam);color:#fff}.d.big .exam{color:#fff}
 .d.now{box-shadow:0 0 0 3px var(--exam)}.d.on{outline:3px solid var(--ink);outline-offset:-3px}.p1 .d.on,.p4 .d.on{outline-color:#6cc0f5}
 .d:focus-visible{outline:3px solid #ffd866;outline-offset:2px}
 .det{background:var(--cell);color:var(--ink);border-radius:10px;padding:14px 16px;margin:2px 0 10px}
 .det strong{font-size:18px;font-weight:600}.det ul{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:8px}.det li{display:flex;gap:10px}.det li span{color:var(--ink)}
-@media(min-width:700px){.d{min-height:92px}svg.i{width:24px;height:24px}}
+@media(min-width:700px){.d{min-height:92px}svg.i{width:24px;height:24px}.wk{gap:8px;margin-bottom:8px}}
+@media(min-width:1000px){.d{min-height:104px;padding:10px}.d .ic{flex-direction:column;gap:4px}.d .ic span{display:flex;gap:6px;align-items:center;font-size:15px}.d .nm{display:inline;color:var(--ink)}.d.big .nm{color:#fff}}
 </style>
-<div class="band key"><p>Toque num dia para ver o que cabe nele.</p><ul id="key"></ul></div>
+<div class="band key"><p>Toque num dia para ver o que cabe nele e marcar como feito.</p><ul id="key"></ul></div>
 <main>
 <section class="band p1"><h2><small>28 dez a 3 jan</small>Táxi</h2><p>Só trabalho e sono. Estudo, apenas se der vontade.</p><div data-p="0"></div></section>
 <section class="band p2"><h2><small>4 a 17 jan</small>Decolagem</h2><p>4 dias de estudo, de 45 a 60 min, e 2 treinos leves por semana.</p><div data-p="1"></div></section>
@@ -93,7 +99,7 @@ section h2 small{display:block;font-size:16px;font-weight:500;margin-bottom:4px}
 <div><h3>Semana pesada</h3><p>Reduza tudo, mas não zere nada. Perdeu um dia? Não compense, siga no próximo.</p></div>
 <div><h3>Camada difícil</h3><p>Repita a semana antes de adicionar a próxima.</p></div>
 <div><h3>Toda noite</h3><p>Na cama às 23h30, meia-noite no máximo.</p></div>
-<small>A prova em 12/mar, a folga e os temas de cada semana são sugestões. Troque os temas pelas suas categorias mais fracas.</small>
+<small>A prova em 12/mar, a folga e os temas de cada semana são sugestões. Os checks ficam salvos só neste navegador. Troque os temas pelas suas categorias mais fracas.</small>
 </footer>
 
 <script>
@@ -115,15 +121,21 @@ const X={'2026-12-30':{admin:'10 min: só confira qual burocracia tem prazo mais
 const D=['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'],DL=['Segunda','Terça','Quarta','Quinta','Sexta','Sábado','Domingo'],M=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
 const at=n=>new Date(2026,11,28+n,12),n0=new Date(),idx=Math.round((new Date(n0.getFullYear(),n0.getMonth(),n0.getDate(),12)-at(0))/864e5);
 const info=n=>{const d=at(n),w=weeks[Math.floor(n/7)];return{d,k:w[2][n%7].split(' '),x:X[`${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`]||{},nm:`${DL[n%7]}, ${d.getDate()} ${M[d.getMonth()]}`}};
+const KEY='plano-calendar-v1';let done={};try{done=JSON.parse(localStorage.getItem(KEY))||{}}catch{}
+const iso=n=>{const d=at(n);return`${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`};
 const out=['','','','',''].map(()=>`<div class="wk hd">${D.map(x=>`<span>${x}</span>`).join('')}</div>`);
 weeks.forEach((w,i)=>{out[w[0]]+=(w[1]?`<p class="th">${w[1]}</p>`:'')+`<div class="wk" id="w${i}">`+w[2].map((_,j)=>{const n=i*7+j,o=info(n),g=o.d.getDate();
-return`<button class="d ${/rest|off/.test(o.k[0])?'free':''} ${o.k[0]==='exam'?'big':''} ${n<idx?'past':''} ${n===idx?'now':''}" data-n="${n}" aria-expanded="false" aria-label="${o.nm}: ${o.k.map(k=>N[k]).join(', ')}"><b>${g===1?`1 ${M[o.d.getMonth()]}`:g}</b><span class="ic">${o.k.map(ic).join('')}</span></button>`}).join('')+'</div>'});
+return`<button class="d ${/rest|off/.test(o.k[0])?'free':''} ${o.k[0]==='exam'?'big':''} ${n<idx?'past':''} ${n===idx?'now':''} ${done[iso(n)]?'done':''}" ${n===idx?'aria-current="date"':''} data-n="${n}" aria-expanded="false" aria-label="${o.nm}: ${o.k.map(k=>N[k]).join(', ')}"><b>${g===1?`1 ${M[o.d.getMonth()]}`:g}</b><span class="ic">${o.k.map(k=>`<span>${ic(k)}<i class="nm" style="font-style:normal">${N[k]}</i></span>`).join('')}</span>${n===idx?'<span class="tag">Hoje</span>':''}<span class="ok">${ic('check')}</span></button>`}).join('')+'</div>'});
 out.forEach((h,p)=>$(`[data-p="${p}"]`).innerHTML=h);
 let cur=-1;
 const open=n=>{$('.det')?.remove();const old=$('.d.on');if(old){old.classList.remove('on');old.setAttribute('aria-expanded','false')}
 if(n===cur){cur=-1;return}cur=n;const o=info(n),b=$(`[data-n="${n}"]`);b.classList.add('on');b.setAttribute('aria-expanded','true');
-$(`#w${Math.floor(n/7)}`).insertAdjacentHTML('afterend',`<div class="det" role="status"><strong>${n===idx?'Hoje, ':''}${n===idx?o.nm.toLowerCase():o.nm}${o.x.t?`. ${o.x.t}`:''}</strong><ul>${o.k.map(k=>`<li>${ic(k)}<span>${o.x[k]||T[k]}</span></li>`).join('')}${o.x.x?`<li>${ic('exam')}<span>${o.x.x}</span></li>`:''}</ul></div>`)};
-$('main').addEventListener('click',e=>{const b=e.target.closest('.d');if(b)open(+b.dataset.n)});
+$(`#w${Math.floor(n/7)}`).insertAdjacentHTML('afterend',`<div class="det" role="status"><strong>${n===idx?'Hoje, ':''}${n===idx?o.nm.toLowerCase():o.nm}${o.x.t?`. ${o.x.t}`:''}</strong><ul>${o.k.map(k=>`<li>${ic(k)}<span>${o.x[k]||T[k]}</span></li>`).join('')}${o.x.x?`<li>${ic('exam')}<span>${o.x.x}</span></li>`:''}</ul><button id="mark" type="button"></button></div>`);paint()};
+const paint=()=>{const m=$('#mark'),on=!!done[iso(cur)],b=$(`[data-n="${cur}"]`);m.textContent=on?'Feito':'Marcar como feito';m.setAttribute('aria-pressed',on);b.classList.toggle('done',on);b.setAttribute('aria-label',b.getAttribute('aria-label').replace(/, feito$/,'')+(on?', feito':''))};
+weeks.flatMap(w=>w[2]).forEach((_,n)=>{if(done[iso(n)])$(`[data-n="${n}"]`).ariaLabel+=', feito'});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&new Date().toDateString()!==n0.toDateString())location.reload()});
+$('main').addEventListener('click',e=>{if(e.target.closest('#mark')){const k=iso(cur);done[k]?delete done[k]:done[k]=1;try{localStorage.setItem(KEY,JSON.stringify(done))}catch{}paint();return}
+const b=e.target.closest('.d');if(b)open(+b.dataset.n)});
 if(idx>=0&&idx<91)open(idx);
 const r=$('#route'),L=r.getTotalLength(),bp=[[0,16],[7,62],[21,140],[49,250],[70,312],[74,386]],q=Math.max(0,Math.min(74,idx));
 let s=1;while(s<5&&q>bp[s][0])s++;const[a,b]=[bp[s-1],bp[s]],x=a[1]+(b[1]-a[1])*(q-a[0])/(b[0]-a[0]);
