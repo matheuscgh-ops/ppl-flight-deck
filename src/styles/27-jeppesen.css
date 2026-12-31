@@ -410,3 +410,12 @@
 :is(.chapcell, .qzchead, .qzshead, .qzsheet) em {
   background: none !important;
 }
+/* Japanese "all" (すべて) is wider than its button in the row of eight intervals on phones */
+@media (max-width: 640px) {
+  html[lang='ja'] .srrange button {
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+    font-size: 11px !important;
+    letter-spacing: -0.04em;
+  }
+}
