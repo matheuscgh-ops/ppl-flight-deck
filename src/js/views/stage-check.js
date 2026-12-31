@@ -53,8 +53,8 @@ const StageCheckView = (() => {
       (done.length
         ? `<p class="stready">${esc(t('stChapDone').replace('{c}', done.map(c => c.n).join(', ')))}</p>`
         : '') +
-      `<div class="strow"><span class="flabel">${esc(t('stScope'))}</span>${seg([[0, t('stAll')], ...(chs.length > 1 ? chs.map(c => [c, t('stChap').replace('{c}', c)]) : [])], scope, 'sc')}</div>` +
-      `<div class="strow"><span class="flabel">${esc(t('stSize'))}</span>${seg(
+      `<div class="stagerow"><span class="flabel">${esc(t('stScope'))}</span>${seg([[0, t('stAll')], ...(chs.length > 1 ? chs.map(c => [c, t('stChap').replace('{c}', c)]) : [])], scope, 'sc')}</div>` +
+      `<div class="stagerow"><span class="flabel">${esc(t('stSize'))}</span>${seg(
         sizes.map(x => [x, String(x)]),
         n,
         'sz'

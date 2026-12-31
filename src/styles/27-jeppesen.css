@@ -424,14 +424,14 @@
 .stagecard {
   padding: 16px 18px;
 }
-.strow {
+.stagerow {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 8px 14px;
   margin-top: 12px;
 }
-.strow .flabel {
+.stagerow .flabel {
   min-width: 70px;
 }
 .stseg {
