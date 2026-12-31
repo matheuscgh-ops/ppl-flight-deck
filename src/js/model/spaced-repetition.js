@@ -125,7 +125,8 @@ const SpacedRepetition = (() => {
           p: Math.round((100 * r.right) / r.total),
           right: r.right,
           total: r.total,
-          attempt: 'new',
+          /* a stage check asks questions you have already seen */
+          attempt: x.stage ? 'repeat' : 'new',
           src: 'exam',
           exam: x.examId,
           id: x.id,

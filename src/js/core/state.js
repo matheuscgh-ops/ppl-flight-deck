@@ -69,6 +69,7 @@ const AppState = (() => {
             seconds: int(q.seconds),
           })),
         importedAt: +x.importedAt || 0,
+        ...(JEPP && x.stage ? { stage: true } : {}),
         ...(typeof x.sig === 'string' ? { sig: x.sig.slice(0, 20) } : {}),
       }))
       .slice(-300);
@@ -167,6 +168,8 @@ const AppState = (() => {
               /* a test imported from a file: the id of its record in exams, and its right answers */
               ...(typeof x.exam === 'string' && x.exam ? { exam: x.exam.slice(0, 80) } : {}),
               ...(Number.isInteger(x.right) && x.right >= 0 && x.right <= (+x.q || 60) ? { right: x.right } : {}),
+              /* a stage check (Jeppesen track): the share of the guide it covered (0–1) and the seconds it took */
+              ...(JEPP && x.stage ? { stage: true, cover: Math.min(1, +x.cover || 0), secs: +x.secs || 0 } : {}),
             }))
         : [],
       /* practice tests imported from a file (see ExamImport): their topic results and misses, as evidence */

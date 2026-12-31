@@ -126,7 +126,7 @@ const PlanView = (() => {
   }
   function renderPlanPt() {
     if (!$('#planPt')) return;
-    const w = testWhy(),
+    const w = nextTest(),
       k = testKpis(),
       df = new Intl.DateTimeFormat(LOCALE[lang], { month: 'short', day: 'numeric' }),
       last = scoredTests().at(-1);
@@ -140,7 +140,7 @@ const PlanView = (() => {
         : w.rest
           ? t('tsRest')
           : w.due
-            ? t('tsNextToday') + ' · ' + t('reason_' + w.reason)
+            ? t('tsNextToday') + ' · ' + t('reason_' + w.reason).replace(/\bN\b|N(?=日)/, w.every)
             : t('tsNextIn').replace('{n}', diffDays(todayISO(), w.next)),
     ];
     if (last)
@@ -181,7 +181,7 @@ const PlanView = (() => {
         min: need,
         kind: 'test',
         i: null,
-        n: TEST_Q,
+        n: testSize(),
         reason: 'test',
         custom: true,
       });

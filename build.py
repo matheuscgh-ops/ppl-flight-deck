@@ -54,6 +54,7 @@ SCRIPTS = [
     'js/model/spaced-repetition.js',
     'js/model/forecast.js',
     'js/model/practice-tests.js',
+    'js/model/stage-check.js',   # practice tests made from the covered questions (Jeppesen track)
     'js/views/forecast.js',
     'js/model/plan.js',
     'js/model/policy.js',   # what is worth studying: one set of rules for the daily list, the calendar and the week
@@ -73,6 +74,7 @@ SCRIPTS = [
     'js/views/phone-dash.js',   # phones: streak, training log and spaced-repetition cards (Strava style)
     'js/views/volume.js',
     'js/views/questions.js',   # Questions tab and practice (Jeppesen track)
+    'js/views/stage-check.js',   # after the dialogs, the practice-test list and ask() are defined
     'js/views/practice-tests.js',
     'js/views/exam-import.js',   # the import dialog (after the dialogs and practice-test views)
     'js/views/heatmap.js',

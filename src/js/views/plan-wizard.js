@@ -213,7 +213,7 @@ const PlanWizard = (() => {
     }
     const kind = sel === 't' ? 'test' : 'topic',
       i = kind === 'topic' ? +sel : null,
-      n = kind === 'test' ? TEST_Q : Math.min(200, num);
+      n = kind === 'test' ? testSize() : Math.min(200, num);
     return { kind, i, n, min: itemMinutes(kind, i, n, d), label: undefined };
   }
   function stepTopics() {

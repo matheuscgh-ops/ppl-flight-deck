@@ -431,7 +431,7 @@ const Schedule = (() => {
             /* projected, never evidence: a test keeps the cadence (no score), a session repeats your current estimated
                mastery as its score (no floor) and is marked proj, so mastery, statistics and lists ignore it */
             if (it.kind === 'test')
-              state.tests.push({ id: 'sim' + it.id, date: d, q: TEST_Q, score: null, proj: true });
+              state.tests.push({ id: 'sim' + it.id, date: d, q: testSize(), score: null, proj: true });
             else {
               const m = srModel(it.i, d, true),
                 mp = Math.round(m.mastery * 100);
@@ -459,10 +459,10 @@ const Schedule = (() => {
     return out;
   }
 
-  /* minutes a practice test takes: answering 60 questions (×1.1) plus reviewing the expected misses */
+  /* minutes a practice test takes: answering 60 questions (or the ones a stage check has) (×1.1) plus reviewing the expected misses */
   function testMinutes() {
     const st = settings();
-    return Math.round(TEST_Q * (60 / st.qph) * 1.1 + TEST_Q * (1 - blended().mu) * st.reviewMin);
+    return Math.round(testSize() * (60 / st.qph) * 1.1 + testSize() * (1 - blended().mu) * st.reviewMin);
   }
   /* demo only: an example weekly plan for next week (evenings 19:30–21:00 on weekdays — Newport's deep-work block —,
      Saturday morning with room for a practice test, Sunday weekly review), created once. It starts next week so

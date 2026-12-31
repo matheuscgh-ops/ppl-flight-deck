@@ -20,7 +20,7 @@ const VolumeView = (() => {
       if ((e.kind === 'study' || e.kind === 'review') && !e.partial) add(e.date, askedOf(e));
     });
     (state.tests || []).forEach(x => {
-      if (x.score != null) add(x.date, TEST_Q);
+      if (x.score != null) add(x.date, JEPP ? x.q : TEST_Q);
     });
     const cur = weekStart(todayISO());
     let first = cur;
@@ -105,7 +105,7 @@ const VolumeView = (() => {
       if ((e.kind === 'study' || e.kind === 'review') && !e.partial) by[e.date] = (by[e.date] || 0) + askedOf(e);
     });
     (state.tests || []).forEach(x => {
-      if (x.score != null) by[x.date] = (by[x.date] || 0) + TEST_Q;
+      if (x.score != null) by[x.date] = (by[x.date] || 0) + (JEPP ? x.q : TEST_Q);
     });
     return by;
   }

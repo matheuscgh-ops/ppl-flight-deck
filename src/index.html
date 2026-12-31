@@ -105,6 +105,10 @@
   </div>
 
   <div class="view" id="viewTests" hidden>
+    <section class="panel stagecard" id="stageCard" hidden>
+      <h2 class="section" data-t="stTitle"></h2><div class="muted" data-t="stSub"></div>
+      <div id="stageBody"></div>
+    </section>
     <section class="panel planpt" id="planPt">
       <div class="pphead"><div><h3 class="fch3" data-t="ppTitle"></h3><div class="muted" id="ppInfo"></div></div>
       <div class="ppbtns"><button type="button" id="ppAdd"></button><button type="button" class="primary" id="ppLog" data-t="ppLog"></button></div></div>
@@ -253,6 +257,13 @@
     </div>
     <div class="mbtns"><button class="primary" id="mSave" data-t="record"></button><button id="mCancel" data-t="cancel"></button></div>
     <div class="hist"><div class="histhead"><span class="flabel" data-t="history"></span><button type="button" class="linkbtn" id="mNotes"></button></div><div id="mHist"></div></div>
+  </div>
+</div>
+<div class="modalbg" id="stagebg" hidden>
+  <div class="modal quizmodal" role="dialog" aria-modal="true" aria-labelledby="stTitle">
+    <div class="mhead"><div class="stagehead"><h3 id="stTitle"></h3><span class="muted" id="stClock"></span></div><button class="x" id="stClose" aria-label="Close">×</button></div>
+    <div id="stBody"></div>
+    <div class="mbtns stbtns"><button type="button" id="stPrev"></button><button type="button" id="stFlag"></button><span></span><button type="button" id="stFinish"></button><button type="button" class="primary" id="stNext"></button></div>
   </div>
 </div>
 <div class="modalbg" id="quizbg" hidden>

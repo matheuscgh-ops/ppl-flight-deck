@@ -142,6 +142,47 @@ with sync_playwright() as p:
     pg.reload(); pg.wait_for_timeout(300); check('the answers are saved', ev("state.qlog.length") == len(miss) + 9)
     c.close()
 
+    # ---------- stage check: the draw, the test, and what its score does ----------
+    c = b.new_context(viewport={'width': 1440, 'height': 900}); pg = page(c); ev = pg.evaluate
+    pg.goto(BASE + 'index.html'); pg.wait_for_timeout(350); POOL = ev("stagePool().length")
+    check('it draws only from the sections already studied', POOL == len([q for q in D['bank'] if q['s'] in done]) and ev("stagePick(500).length") == POOL and ev("new Set(stagePick(500).map(q=>q.id)).size") == POOL)
+    sim = ev("""(()=>{const n=10,R=1500,c={},s={};let bad=0;for(let k=0;k<R;k++){const L=stagePick(n);if(L.length!==n||new Set(L.map(q=>q.id)).size!==n)bad++;const has=new Set();L.forEach(q=>{c[q.id]=(c[q.id]||0)+1;has.add(q.section)});has.forEach(x=>s[x]=(s[x]||0)+1)}
+      const rate=st=>{const l=stagePool().filter(q=>q.section==='6B'&&questionState(q.id).st===st);return l.reduce((a,q)=>a+(c[q.id]||0),0)/l.length/R};return {bad,miss:rate('miss'),ok:rate('ok'),all:Object.values(s).every(x=>x===R),seen:Object.keys(c).length}})()""")
+    check('every draw has the size asked, no repeats, and every covered section', sim['bad'] == 0 and sim['all'], sim)
+    check('missed questions come up clearly more, yet every question can come up', sim['miss'] > 1.8 * sim['ok'] and sim['seen'] == POOL, sim)
+    n = ev("""(()=>{const q=stagePool().find(q=>questionState(q.id).st==='ok'),a=stageNeed(q),e=JSON.stringify(state);const t=todayISO();
+      state.qlog=[{id:'x',q:q.id,ok:true,date:t,at:1}];const today=stageNeed(q,t);const later=stageNeed(q,addDays(t,20));state=JSON.parse(e);clearModels();return [today,later]})()""")
+    check('a question not seen for weeks weighs more than one answered today', n[1] > 2 * n[0], n)
+    ev("goView('tests')"); pg.wait_for_timeout(150)
+    check('the card is on the Practice tests tab, with sizes that fit the bank', pg.is_visible('#stageGo') and ev("[...document.querySelectorAll('#stageBody [data-sz]')].every(x=>+x.dataset.sz<=stagePool().length)"))
+    pg.click('#stageBody [data-sz="10"]'); f0 = ev("[blended().mu,forecast().mu,readiness().ok,forecastRecord().n]"); sc0 = ev("state.scores.join()"); e0 = ev("state.events.length"); q0 = ev("(state.qlog||[]).length")
+    pg.click('#stageGo'); pg.wait_for_timeout(100)
+    check('no feedback while answering', pg.locator('#stBody .right, #stBody .wrong, #stBody .yes').count() == 0 and ev("document.querySelectorAll('.stnav button').length") == 10)
+    for k in range(4): pg.click('#stBody [data-a="0"]'); pg.click('#stNext')
+    pg.click('#stFlag'); pg.reload(); pg.wait_for_timeout(350); ev("goView('tests')"); pg.click('#stageGo'); pg.wait_for_timeout(100)
+    check('a reload in the middle loses nothing (answers, mark, place)', ev("document.querySelectorAll('.stnav .done').length") == 4 and ev("document.querySelectorAll('.stnav .flag').length") == 1 and ev("$('#stBody .cur, .stnav .cur').textContent") == '5')
+    pg.click('.stnav [data-k="0"]'); pg.click('#stBody [data-a="1"]'); check('an answer can be changed', ev("$('#stBody .sel').dataset.a") == '1'); pg.click('#stBody [data-a="0"]')
+    for k in range(4, 8): pg.click(f'.stnav [data-k="{k}"]'); pg.click(f'#stBody [data-a="{0 if k < 7 else 2}"]')
+    pg.click('.stnav [data-k="9"]'); pg.click('#stNext'); pg.wait_for_timeout(100)
+    check('unanswered questions are announced before finishing', '2 questions' in ev("$('#askbg').textContent")); pg.click('#askYes'); pg.wait_for_timeout(200)
+    x = ev("[state.tests.at(-1),state.exams.at(-1)]")
+    check('the score goes to the practice tests: 7 of 10, blanks count as wrong', (x[0]['score'], x[0]['q'], x[0]['right'], x[0]['stage']) == (70, 10, 7, True) and sum(t['total'] for t in x[1]['topics']) == 10 and len(x[1]['misses']) == 3, x)
+    check('the result shows the sections and the 3 misses with where to read', ev("document.querySelectorAll('#stBody .quizmiss').length") == 3 and '70%' in ev("$('#stBody').textContent")); pg.click('#stNext')
+    check('every answer is in the history of its question; no session or card score was made up', ev("state.qlog.length") == q0 + 10 and ev("state.events.length") == e0 and ev("state.scores.join()") == sc0)
+    f1 = ev("[blended().mu,forecast().mu,readiness().ok,forecastRecord().n,blended().n]")
+    check('a partial one is evidence for its sections only: not in the blend, the track record or the readiness check', near(f1[0], f1[1]) and f1[1] != f0[1] and f1[2] == f0[2] and f1[3] == 0 and f1[4] == 0, (f0, f1))
+    check('its evidence weighs as a repeat', ev("evidenceOf(17,todayISO()).filter(o=>o.src==='exam').every(o=>o.attempt==='repeat')"))
+    w = ev("""(()=>{state.tests.push({id:'F',date:todayISO(),q:60,score:88,right:53,exam:'zz',stage:true,cover:0.85,secs:1});clearModels();const r=[blended().n,Math.round(blended().testsAvg*100)];state.tests.pop();clearModels();return r})()""")
+    check('60 questions over 80% of the guide count as a complete practice test', w == [1, 88], w)
+    check('volume and calendar count its 10 questions, not 60', ev("(()=>{renderVolume();return +$('#volWeek').textContent})()") == sum(e['total'] for e in D['ev']) + 10)
+    pl = ev("(()=>{const c=testCand(addDays(todayISO(),9),'medium',settings(),true);return c&&c.n})()"); check('a practice test in the plan has the size of the bank', pl == min(60, POOL), pl)
+    check('with today\'s test done the next one is another day, and the interval is a number', 'today' not in ev("$('#tsNext').textContent").lower() and ev("!/\\bN\\b/.test($('#tsNext').textContent)"), ev("$('#tsNext').textContent"))
+    ev("goView('dash')"); pg.click('#ptStat'); pg.wait_for_timeout(100); check('the + of the dashboard opens the stage check', pg.is_visible('#stageGo'))
+    pg.click('#tsList [data-stage]'); check('a past stage check can be seen again', '70%' in ev("$('#stBody').textContent")); pg.click('#stNext')
+    pg.click('#tsList [data-delpt]'); pg.wait_for_timeout(100); check('deleting it takes its section results too; Undo brings both back', ev("[state.tests.length,state.exams.length]") == [0, 0] and (pg.click('#toast button') or True) and ev("[state.tests.length,state.exams.length]") == [1, 1])
+    o = ev("normalize(JSON.parse(JSON.stringify(state)))"); check('it survives saving, sync and backup', o['tests'][0]['stage'] and o['exams'][0]['stage'] and o['tests'][0]['cover'] > 0)
+    c.close()
+
     # ---------- sync: one private Gist, a file per track ----------
     gist = {'files': {}, 'patches': []}
     def gh(r):

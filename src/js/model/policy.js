@@ -273,6 +273,7 @@ const Policy = (() => {
       testsToday = (state.tests || []).filter(x => x.date === date).length,
       tw = testWhy(date, st),
       man = date === todayISO() && typeof manualTest === 'function' && manualTest(date);
+    if (testSize() < 10) return null;
     if (!(testsToday || (tw.due && !lastDay) || man)) return null;
     if (!(E.test || testsToday || tw.overdue >= 2 || man)) return null;
     const mu = blended(date).mu,
@@ -282,8 +283,8 @@ const Policy = (() => {
       kind: 'test',
       forced: man || (!E.test && tw.overdue >= 2),
       manual: !!man,
-      n: TEST_Q,
-      full: TEST_Q,
+      n: testSize(),
+      full: testSize(),
       reason: tw.due ? tw.reason : man ? 'testManual' : 'test',
       activity: 'test',
       done: !!testsToday,

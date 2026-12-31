@@ -43,6 +43,7 @@ When the owner sends photos of a finished section (his answer sheet and the page
 3. `src/js/data/jeppesen-questions.js`: one question per new question of the guide, same number and ACS code, IN OUR OWN WORDS
    (public repository: never paste the book's text or explanations), with the page of the theory PDF to read.
 4. `JEPP_SECTIONS` in `core/track.js`: set `n` (the real number of questions) of the section.
+   Stage checks (`model/stage-check.js`) draw from these questions as soon as the section has a session: nothing else to do.
 5. Build, run `tests/test_jeppesen.py` and `tests/test_build.py`, then publish.
 
 ## Layout

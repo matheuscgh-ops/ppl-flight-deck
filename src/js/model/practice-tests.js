@@ -26,14 +26,14 @@ const PracticeTestModel = (() => {
   };
   /* uncertainty of an average of practice tests: spread of your last 5 scores (at least 4 points; 8 with one test) ÷ √(effective n) */
   const testsSD = (asOf, nEff) => {
-    const v = scoredTests(asOf)
+    const v = fullTests(asOf)
       .slice(-5)
       .map(x => x.score);
     return (v.length > 1 ? Math.max(4, stdev(v)) : 8) / Math.sqrt(Math.max(1, nEff));
   };
   function blended(asOf) {
     asOf = asOf || todayISO();
-    const last = scoredTests(asOf).slice(-3),
+    const last = fullTests(asOf).slice(-3),
       n = last.length,
       /* an imported test feeds both its overall score and the topic results: here only the overall score counts (the
          model part leaves out the topic results of the tests averaged below), so one test is never two observations */
@@ -122,7 +122,7 @@ const PracticeTestModel = (() => {
     return { n: pts.length, pts, reg, base, from, cross, exam, list, proj };
   }
   function calibration() {
-    const pts = scoredTests().map(x => [forecastMu(x.date, null, x.exam ? new Set([x.exam]) : null).mu * 100, x.score]);
+    const pts = fullTests().map(x => [forecastMu(x.date, null, x.exam ? new Set([x.exam]) : null).mu * 100, x.score]);
     const reg = pts.length >= 2 ? linReg(pts) : null,
       bias = pts.length ? pts.reduce((a, p) => a + (p[1] - p[0]), 0) / pts.length : null;
     const l5 = pts.slice(-5),
@@ -146,7 +146,7 @@ const PracticeTestModel = (() => {
                 (0 = perfect, 0.25 = no better than always saying 50%) */
   let _rec = null;
   function forecastRecord() {
-    const all = scoredTests(),
+    const all = fullTests(),
       key =
         todayISO() +
         '|' +

@@ -1,5 +1,5 @@
 /* ===== module PracticeTestsView (js/views/practice-tests.js) =====
-   public: scCol, testKpis, renderTsStrip, renderTestsPage, setStat, renderStatTests, renderCal
+   public: scCol, testKpis, nextTest, renderTsStrip, renderTestsPage, setStat, renderStatTests, renderCal
    shared state (getter/setter): statMode */
 const PracticeTestsView = (() => {
   /* ===== practice tests UI ===== */
@@ -104,17 +104,28 @@ const PracticeTestsView = (() => {
         : tr.cross === 'never' || tr.cross === 'late'
           ? t('tsNever')
           : t('tsCross').replace('{d}', df.format(parse(tr.cross)));
+    /* stage checks of a part of the book show how you are doing, not where the exam will land */
+    if (JEPP && fullTests().length < 4)
+      return `<b>${esc(t('perWeek').replace('{v}', (wk >= 0 ? '+' : '') + wk.toFixed(1)))}</b> · ${esc(t(cons))}`;
     return `<b>${esc(t('perWeek').replace('{v}', (wk >= 0 ? '+' : '') + wk.toFixed(1)))}</b> · <span title="R² ${r.r2.toFixed(2)} — ${esc(t('r2Tip'))}">${esc(t(cons))}</span> · ${esc(cross)} · ${esc(t('tsExam').replace('{s}', Math.round(tr.exam)))}`;
   }
+  /* the next practice test as shown on the screens: once today's is done, the one after it */
+  function nextTest() {
+    const today = todayISO();
+    if (!scoredTests().some(x => x.date === today)) return testWhy();
+    const tomorrow = addDays(today, 1),
+      w = testWhy(tomorrow);
+    return w.due ? { ...w, due: false, next: tomorrow } : w;
+  }
   function nextText() {
-    const w = testWhy();
+    const w = nextTest();
     if (!w.every) return t('tsOff');
     if (w.rest) return t('tsRest');
-    if (w.due) return t('tsNextToday') + ' · ' + t('reason_' + w.reason);
+    if (w.due) return t('tsNextToday') + ' · ' + t('reason_' + w.reason).replace(/\bN\b|N(?=日)/, w.every);
     return t('tsNextIn').replace('{n}', diffDays(todayISO(), w.next));
   }
-  function testKpis() {
-    const sc = scoredTests(),
+  function testKpis(list) {
+    const sc = list || scoredTests(),
       last = sc[sc.length - 1],
       l3 = sc.slice(-3);
     return {
@@ -139,7 +150,7 @@ const PracticeTestsView = (() => {
       ? tsSVG(Math.max(100, Math.round(sp.clientWidth || 220)), Math.max(30, Math.round(sp.clientHeight || 40)), false)
       : `<span class="muted" style="font-size:12px">${esc(t('tsNone'))}</span>`;
     const nx = $('#tsStripNext'),
-      w = testWhy();
+      w = nextTest();
     nx.textContent = !w.every
       ? t('tsOffShort')
       : w.rest
@@ -192,6 +203,7 @@ const PracticeTestsView = (() => {
   });
   function renderTestsPage() {
     paintTsRange();
+    renderStage();
     renderPlanPt();
     const k = testKpis();
     $('#tsKpis').innerHTML = [
@@ -230,7 +242,7 @@ const PracticeTestsView = (() => {
     $('#tsList').innerHTML = L.length
       ? L.map(
           x =>
-            `<div class="tsrow" data-id="${x.id}"><span class="k" style="background:${scCol(x.score)}"></span><span class="d">${esc(df.format(parse(x.date)))}<span class="muted"> · ${TEST_Q} q</span></span><span class="sc" style="color:${scCol(x.score)}">${x.score != null ? x.score + '%' : esc(t('inProgress'))}</span>${x.score == null && x.date < todayISO() ? `<span class="stale">${esc(t('staleTest'))}</span>` : ''}<button type="button" data-edit="${x.id}">${esc(t('edit'))}</button><button type="button" data-delpt="${x.id}" aria-label="${esc(t('del'))}">×</button></div>`
+            `<div class="tsrow" data-id="${x.id}"><span class="k" style="background:${scCol(x.score)}"></span><span class="d">${esc(df.format(parse(x.date)))}<span class="muted"> · ${JEPP ? x.q : TEST_Q} q${x.stage ? ' · ' + esc(t('stTitle')) : ''}</span></span><span class="sc" style="color:${scCol(x.score)}">${x.score != null ? x.score + '%' : esc(t('inProgress'))}</span>${x.score == null && x.date < todayISO() ? `<span class="stale">${esc(t('staleTest'))}</span>` : ''}${x.stage ? `<button type="button" data-stage="${x.id}">${esc(t('stSee'))}</button>` : `<button type="button" data-edit="${x.id}">${esc(t('edit'))}</button>`}<button type="button" data-delpt="${x.id}" aria-label="${esc(t('del'))}">×</button></div>`
         ).join('')
       : `<div class="muted">${esc(t('tsNone'))}</div>`;
   }
@@ -242,11 +254,17 @@ const PracticeTestsView = (() => {
     if (d) {
       const id = d.dataset.delpt;
       commit(() => {
-        state.tests = state.tests.filter(x => x.id !== id);
+        removeTest(id);
       }, t('deleted'));
     } else if (ed) openPt(ed.dataset.edit);
   });
-  $('#tsAdd').onclick = () => openPt();
+  /* a stage check goes with its results by section (its answers stay in the history of each question) */
+  const removeTest = id => {
+    const x = state.tests.find(y => y.id === id);
+    state.tests = state.tests.filter(y => y.id !== id);
+    if (x && x.stage) state.exams = (state.exams || []).filter(y => y.examId !== x.exam);
+  };
+  $('#tsAdd').onclick = () => openPt(null, true);
   $('#tsOpen').onclick = () => {
     closeTsQuick();
     goView('tests');
@@ -361,6 +379,7 @@ const PracticeTestsView = (() => {
       },
     ],
   });
-  return { scCol, testKpis, renderTsStrip, renderTestsPage, setStat, renderStatTests, renderCal };
+  return { scCol, testKpis, nextTest, renderTsStrip, renderTestsPage, setStat, renderStatTests, renderCal };
 })();
-const { scCol, testKpis, renderTsStrip, renderTestsPage, setStat, renderStatTests, renderCal } = PracticeTestsView;
+const { scCol, testKpis, nextTest, renderTsStrip, renderTestsPage, setStat, renderStatTests, renderCal } =
+  PracticeTestsView;

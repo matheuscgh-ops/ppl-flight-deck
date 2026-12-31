@@ -412,10 +412,122 @@
 }
 /* Japanese "all" (すべて) is wider than its button in the row of eight intervals on phones */
 @media (max-width: 640px) {
-  html[lang='ja'] .srrange button {
+  html[lang='ja'] :is(.srrange, .volrange) button {
     padding-left: 0 !important;
     padding-right: 0 !important;
     font-size: 11px !important;
     letter-spacing: -0.04em;
   }
+}
+
+/* stage check */
+.stagecard {
+  padding: 16px 18px;
+}
+.strow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  margin-top: 12px;
+}
+.strow .flabel {
+  min-width: 70px;
+}
+.stseg {
+  flex-wrap: wrap;
+}
+.stready {
+  margin: 12px 0 0;
+  color: var(--s3);
+  font-weight: 650;
+}
+.stagehead {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+}
+.quizopts .sel {
+  background: #24456f !important;
+  border-color: #68a0ee !important;
+  color: #e6f0ff !important;
+}
+.stnav {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(34px, 1fr));
+  gap: 4px;
+  margin-top: 16px;
+}
+.stnav button {
+  min-height: 30px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: var(--panel2);
+  color: var(--muted);
+  font-size: 12px;
+}
+.stnav .done {
+  background: #2c3f57;
+  color: #d4e4fb;
+}
+.stnav .flag {
+  box-shadow: inset 0 0 0 2px var(--s2);
+}
+.stnav .cur {
+  outline: 2px solid var(--ink);
+  outline-offset: -2px;
+}
+.stbtns {
+  flex-wrap: wrap;
+  align-items: center;
+}
+.stbtns span {
+  flex: 1;
+}
+.stscore {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin-top: 10px;
+}
+.stscore b {
+  font-size: 44px;
+  line-height: 1.1;
+}
+.stscore.sc-good b {
+  color: var(--s3);
+}
+.stscore.sc-mid b {
+  color: var(--s2);
+}
+.stscore.sc-low b {
+  color: var(--bad, #ff8f86);
+}
+.stscore {
+  background: none !important;
+}
+.stsecs {
+  margin: 10px 0;
+}
+#stBody .quizmiss {
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+}
+#stBody .quizmiss p {
+  margin: 0 0 4px;
+}
+#stBody .quizmiss .yes {
+  color: var(--s3);
+}
+.jepp #planPt,
+.jepp #tsImport {
+  display: none;
+}
+
+/* the stage check is the main action there; logging another test is secondary */
+.jepp #tsAdd {
+  background: var(--panel2);
+  color: var(--ink);
+  border-color: var(--line2);
 }

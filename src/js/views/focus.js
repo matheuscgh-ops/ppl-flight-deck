@@ -107,6 +107,7 @@ const Focus = (() => {
   function openFocus(it) {
     it = it || nextItem();
     if (!it) return;
+    if (JEPP && it.kind === 'test') return openStage();
     cur = it;
     const key = itemKey(it),
       saved = readW();
