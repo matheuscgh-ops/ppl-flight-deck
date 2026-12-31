@@ -27,8 +27,13 @@ const Dialogs = (() => {
     mKind = kind;
     const x = TOPICS[i];
     $('#mTitle').textContent = x.name;
-    $('#mDesc').textContent =
-      tf('qn', x.q) + (state.scores[i] == null ? '' : ` · ${state.scores[i]}%`) + ` · ${label(state.statuses[i])}`;
+    $('#mDesc').textContent = [
+      sizeLabel(i),
+      state.scores[i] == null ? '' : `${state.scores[i]}%`,
+      label(state.statuses[i]),
+    ]
+      .filter(Boolean)
+      .join(' · ');
     $('#mAsa').textContent = asaLong(i);
     $('#mAsa').hidden = !asaLong(i);
     $('#mScore').value = state.scores[i] ?? '';
@@ -139,18 +144,21 @@ const Dialogs = (() => {
   function renderPtHist() {
     const df = new Intl.DateTimeFormat(LOCALE[lang], { year: 'numeric', month: 'short', day: 'numeric' });
     const L = (state.tests || [])
+      .filter(x => !x.stage)
       .map((x, k) => ({ x, k }))
       .sort((a, b) => b.x.date.localeCompare(a.x.date) || b.k - a.k)
       .map(o => o.x);
     $('#ptHist').innerHTML = L.length
       ? L.map(
           x =>
-            `<div class="hrow"><span class="k" style="background:${x.score == null ? '#8590a2' : x.score >= 80 ? COLORS[3] : COLORS[2]}"></span><span>${esc(df.format(parse(x.date)))} · ${TEST_Q} q · ${x.score != null ? x.score + '%' : esc(t('inProgress'))}</span><button type="button" data-delpt="${x.id}" aria-label="${esc(t('del'))}">×</button></div>`
+            `<div class="hrow"><span class="k" style="background:${x.score == null ? '#8590a2' : x.score >= 80 ? COLORS[3] : COLORS[2]}"></span><span>${esc(df.format(parse(x.date)))} · ${JEPP ? x.q : TEST_Q} q · ${x.score != null ? x.score + '%' : esc(t('inProgress'))}</span><button type="button" data-delpt="${x.id}" aria-label="${esc(t('del'))}">×</button></div>`
         ).join('')
       : `<div class="muted">${esc(t('inactive'))}</div>`;
   }
   let ptEdit = null;
-  function openPt(id) {
+  /* on the Jeppesen track the practice test is the stage check; logged: true opens this dialog, for a test taken elsewhere */
+  function openPt(id, logged) {
+    if (JEPP && !logged && !(id && typeof id === 'string')) return openStage();
     const x = id && typeof id === 'string' ? (state.tests || []).find(y => y.id === id) : null;
     ptEdit = x ? x.id : null;
     $('#ptScore').value = x && x.score != null ? x.score : '';

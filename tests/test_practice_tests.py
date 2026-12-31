@@ -1,6 +1,7 @@
 """Practice tests: tab, dashboard strip, Statistics › Practice tests, blended forecast, volume and plan cadence.
 Runs on desktop, laptop, iPad mini and iPhone — personal (index.html) and demo (demo.html)."""
 import os, sys
+import sportys_track  # this suite is about the Sporty's track
 from playwright.sync_api import sync_playwright
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))

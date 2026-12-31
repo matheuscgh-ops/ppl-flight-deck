@@ -297,7 +297,9 @@ const ExamImport = (() => {
   /* the prompt to give an AI with your results: the app's real topics, the schema and the rules (in English, as the AI
      reads it; it answers with JSON only) */
   function examPrompt() {
-    const list = TOPICS.map(x => `- ${x.id} — ${x.name} (ACS ${ACS_TASK[TOPICS.indexOf(x)]})`).join('\n');
+    const list = TOPICS.map(x => `- ${x.id} — ${x.name} (${JEPP ? '' : 'ACS '}${ACS_TASK[TOPICS.indexOf(x)]})`).join(
+      '\n'
+    );
     return `You are helping me record a FAA Private Pilot (PAR) practice test in my study app. I will paste my results (a score report, a list of questions, or only the questions I missed). Classify them into the app's topics and answer with ONE JSON object only — no text before or after it.
 
 RULES

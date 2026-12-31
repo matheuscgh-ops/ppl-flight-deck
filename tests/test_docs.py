@@ -2,6 +2,7 @@
 guide in the app's language, the link on the tour's last step, and the new app name. Desktop, laptop, iPad mini
 and iPhone — personal and demo."""
 import os, re, sys
+import sportys_track  # this suite is about the Sporty's track
 from playwright.sync_api import sync_playwright
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))

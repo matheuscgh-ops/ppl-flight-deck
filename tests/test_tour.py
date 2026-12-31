@@ -1,6 +1,7 @@
 """Demo-only guided tour: spotlight, Next/Back/Skip, keyboard, interactive steps, first-visit start — on all devices.
 Also checks the personal app has no tour at all."""
 import os, sys
+import sportys_track  # this suite is about the Sporty's track
 from playwright.sync_api import sync_playwright
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))

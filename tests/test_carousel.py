@@ -1,6 +1,7 @@
 """Dashboard spaced-repetition preview carousel: every 3 s it moves through today's plan topics that have a memory curve,
 highlights the plan row, and pauses on hover (panel or Kanban card) or when a topic is picked. All devices, both files."""
 import os, sys
+import sportys_track  # this suite is about the Sporty's track
 from playwright.sync_api import sync_playwright
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 26_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1'

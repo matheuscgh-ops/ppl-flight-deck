@@ -3,6 +3,7 @@ a block can run past midnight and still belong to the day it started. Until that
 day: today's plan, the next-up bar, the sessions you log, the streak. Desktop, laptop, iPad mini and iPhone — personal
 and demo, with the browser clock set to Saturday evening, just after midnight, and Sunday morning."""
 import os, sys
+import sportys_track  # this suite is about the Sporty's track
 from playwright.sync_api import sync_playwright
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))

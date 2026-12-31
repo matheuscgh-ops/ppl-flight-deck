@@ -3,6 +3,7 @@ behaviour: unit tests pass, every tab opens from its control, dialogs open and c
 the design itself: dark slate palette, sentence-case labels, a glass header that stays on top (desktop), a glass tab bar at
 the bottom within thumb reach (phones), the next-up bar above it. Desktop, laptop, iPad mini and iPhone."""
 import os, sys
+import sportys_track  # this suite is about the Sporty's track
 from playwright.sync_api import sync_playwright
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))

@@ -5,7 +5,7 @@
 const Config = (() => {
   const TEMPLATE = '<!doctype html>\n' + document.documentElement.outerHTML;
   /* the demo keeps its own storage so it never touches the personal app */
-  const STORE = BUILD.demo ? 'ppl-flight-deck-demo' : 'ppl-flight-deck-v13';
+  const STORE = BUILD.demo ? 'ppl-flight-deck-demo' : JEPP ? 'ppl-flight-deck-jeppesen' : 'ppl-flight-deck-v13';
   const fitMQ = matchMedia('(min-width:1100px) and (min-height:1050px)');
   /* preview chart height: in fit mode it takes what the side panel can spare after the suggestions */
   const fitH = () => {
@@ -14,7 +14,7 @@ const Config = (() => {
     if (p) p.classList.toggle('tight', p.clientHeight < 600);
     return Math.max(80, Math.min(240, (p ? p.clientHeight : 400) - (p && p.clientHeight < 600 ? 330 : 345)));
   };
-  const TOPICS = [
+  const SPORTYS_TOPICS = [
     { name: 'Communications, Lights and Runways', q: 101, score: 66, status: 'Todo' },
     { name: 'Traffic Patterns', q: 41, score: 57, status: 'Todo' },
     { name: 'Emergency Approach and Landing', q: 8, score: 0, status: 'Todo' },
@@ -46,6 +46,8 @@ const Config = (() => {
     { name: 'Approach and Landing', q: 48, score: null, status: 'Todo' },
     { name: 'Takeoff and Climb', q: 19, score: null, status: 'Todo' },
   ];
+  /* the cards of the app: the Sporty's topics, or the sections of the book (see core/track.js) */
+  const TOPICS = JEPP ? JEPP_SECTIONS : SPORTYS_TOPICS;
   /* ASA's Prepware app (Private Pilot Airplane) groups the FAA questions in 10 broad chapters, without the Sporty's topics
      inside them. ASA_OF gives, for each topic above (same order), its main chapter and the ones it also shows up in, so a
      topic of the plan can be found there. Chapter names stay as in the Prepware app (they are not translated). */
@@ -62,7 +64,7 @@ const Config = (() => {
     { name: 'Human Factors', q: 36 },
   ];
   const [AERO, SYS, INST, PERF, REGS, AIRSPACE, NAV, WX, WXS, HF] = ASA_CHAPTERS.map((_, k) => k);
-  const ASA_OF = [
+  const SPORTYS_ASA = [
     [AIRSPACE], // Communications, Lights and Runways
     [AIRSPACE], // Traffic Patterns
     [AERO], // Emergency Approach and Landing
@@ -92,6 +94,7 @@ const Config = (() => {
     [PERF, AERO], // Approach and Landing
     [PERF, AERO], // Takeoff and Climb
   ];
+  const ASA_OF = JEPP ? TOPICS.map(x => x.asa.map(n => ASA_CHAPTERS.findIndex(c => c.name === n))) : SPORTYS_ASA;
   /* { main, also: [...] } chapter names for topic i, or null */
   const asaOf = i => {
     const c = ASA_OF[i];
@@ -129,7 +132,7 @@ const Config = (() => {
     checked: '2026-11-11',
     note: 'The PSI bulletin could not be read directly (its site refuses automated access); the shares were corroborated by an independent guide updated 2026-09-26 and the area and task names by the FAA ACS document.',
   };
-  const ACS_AREAS = [
+  const FAA_AREAS = [
     { code: 'PA.I', name: 'Preflight Preparation', share: 22 },
     { code: 'PA.II', name: 'Preflight Procedures', share: 13 },
     { code: 'PA.III', name: 'Airport and Seaplane Base Operations', share: 7 },
@@ -142,8 +145,18 @@ const Config = (() => {
     { code: 'PA.XI', name: 'Night Operations', share: 3 },
     { code: 'PA.XII', name: 'Postflight Procedures', share: 2 },
   ];
+  /* Jeppesen track: a section of the book mixes several ACS areas, so the book's own chapters take the place of the
+     areas and each one weighs its share of the guide (which is made of the FAA questions). Sizes are estimates. */
+  const ACS_AREAS = JEPP
+    ? JEPP_CHAPTERS.map(c => ({
+        code: 'Ch.' + c.n,
+        name: c.name,
+        share:
+          (100 * TOPICS.reduce((a, x) => a + (x.chapter === c.n ? x.q : 0), 0)) / TOPICS.reduce((a, x) => a + x.q, 0),
+      }))
+    : FAA_AREAS;
   /* the ACS task of each topic (same order as TOPICS) */
-  const ACS_TASK = [
+  const SPORTYS_TASK = [
     'PA.III.A', // Communications, Lights and Runways — Communications, Light Signals, and Runway Lighting Systems
     'PA.III.B', // Traffic Patterns
     'PA.IX.B', // Emergency Approach and Landing (Simulated)
@@ -173,6 +186,7 @@ const Config = (() => {
     'PA.IV.B', // Approach and Landing — Normal Approach and Landing
     'PA.IV.A', // Takeoff and Climb — Normal Takeoff and Climb
   ];
+  const ACS_TASK = JEPP ? TOPICS.map(x => `Ch.${x.chapter}.${x.code}`) : SPORTYS_TASK;
   const areaOf = i => ACS_TASK[i].split('.').slice(0, 2).join('.');
   const EXAM_SHARE = (() => {
     const areaQ = {};
@@ -194,7 +208,7 @@ const Config = (() => {
       areaName: a.name,
       share: EXAM_SHARE.topic[i],
       areaShare: a.share / 100,
-      estimated: TOPICS.filter((_, k) => areaOf(k) === code).length > 1,
+      estimated: JEPP || TOPICS.filter((_, k) => areaOf(k) === code).length > 1,
     };
   };
   const STATUS = ['Todo', 'Doing', 'Not Comfortable', 'Very Comfortable', 'To review'];

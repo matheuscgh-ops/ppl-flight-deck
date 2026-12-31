@@ -52,14 +52,18 @@ const HeaderControls = (() => {
     toast(t('exported'));
   }
   $('#backup').onclick = () =>
-    download(`PPL_backup_${todayISO()}.json`, JSON.stringify(state, null, 2), 'application/json');
+    download(
+      `PPL_backup_${JEPP ? 'Jeppesen_' : ''}${todayISO()}.json`,
+      JSON.stringify(state, null, 2),
+      'application/json'
+    );
   $('#saveHtml').onclick = () => {
     const json = JSON.stringify(state).replace(/</g, '\\u003c');
     const html = TEMPLATE.replace(
       /(<script id="embedded" type="application\/json">)[\s\S]*?(<\/script>)/,
       (m, a, b) => a + json + b
     );
-    download(`PPL_Flight_Deck_${todayISO()}.html`, html, 'text/html');
+    download(`PPL_Flight_Deck_${JEPP ? 'Jeppesen_' : ''}${todayISO()}.html`, html, 'text/html');
   };
   $('#restore').onclick = () => $('#file').click();
   $('#file').onchange = async e => {
@@ -67,7 +71,12 @@ const HeaderControls = (() => {
     e.target.value = '';
     if (!f) return;
     try {
-      const o = normalize(JSON.parse(await f.text()));
+      const raw = JSON.parse(await f.text());
+      if (raw && Array.isArray(raw.statuses) && (raw.track === 'jeppesen') !== JEPP) {
+        toast(t('trackOther'));
+        return;
+      }
+      const o = normalize(raw);
       if (!o) throw 0;
       commit(() => {
         state = o;
@@ -77,6 +86,19 @@ const HeaderControls = (() => {
       toast(t('invalid'));
     }
   };
+
+  /* what the study is organised by: Sporty's topics or the sections of the Jeppesen guide */
+  $('#trackBar').hidden = BUILD.demo;
+  const quizTab = $('.tabs button[data-view="quiz"]');
+  if (JEPP) quizTab.hidden = false;
+  else quizTab.remove();
+  document.body.classList.toggle('jepp', JEPP);
+  document.querySelectorAll('#trackBar [data-track]').forEach(b => {
+    const on = b.dataset.track === TRACK;
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-pressed', on);
+    b.onclick = () => setTrack(b.dataset.track);
+  });
 
   let rz;
   window.addEventListener('resize', () => {

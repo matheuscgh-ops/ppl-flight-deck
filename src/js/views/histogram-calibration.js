@@ -96,10 +96,10 @@ const HistogramCalibration = (() => {
   function renderFcFull() {
     const el = $('#fcFull');
     if (!el) return;
-    const k = testKpis(),
-      sc = scoredTests();
+    const sc = fullTests(),
+      k = testKpis(sc);
     if (!k.n) {
-      el.innerHTML = `<div class="ffhead"><span class="label">${esc(t('ffTitle'))}</span></div><div class="muted">${esc(t('tsNone'))}</div>`;
+      el.innerHTML = `<div class="ffhead"><span class="label">${esc(t('ffTitle'))}</span></div><div class="muted">${esc(t('ffNone'))}</div>`;
       return;
     }
     const tr = testTrend('all'),

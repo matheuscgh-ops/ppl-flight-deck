@@ -2,6 +2,7 @@
 another), the other cards slide aside, the order is saved (reload, backup, sync), one Undo reverts it, and a
 move to another list is still logged with its date. Desktop, laptop, iPad mini and iPhone — personal and demo."""
 import os, sys, json
+import sportys_track  # this suite is about the Sporty's track
 from playwright.sync_api import sync_playwright
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))

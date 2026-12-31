@@ -38,7 +38,7 @@ const StatisticsView = (() => {
           const [dt, cl] = dueText(m),
             si = STATUS.indexOf(state.statuses[m.i]),
             x = TOPICS[m.i];
-          return `<article class="panel srcard" id="sr-${m.i}"><div class="srch"><div><h3>${esc(x.name)}</h3><div class="muted">${tf('qn', x.q)}</div></div><span class="chip" style="color:${COLORS[si]}">${esc(label(state.statuses[m.i]))}</span></div>
+          return `<article class="panel srcard" id="sr-${m.i}"><div class="srch"><div><h3>${esc(x.name)}</h3><div class="muted">${sizeLabel(m.i)}</div></div><span class="chip" style="color:${COLORS[si]}">${esc(label(state.statuses[m.i]))}</span></div>
     <div class="kpirow"><div><b class="${m.R != null && m.R < 0.9 ? 'over' : ''}">${pct(m.R)}</b><span>${esc(t('retention'))}</span></div><div><b>${m.S ? fmt(m.S, 1) + 'd' : '—'}</b><span>${esc(t('stability'))}</span></div><div><b class="${cl}">${m.next ? esc(df.format(parse(m.next))) : '—'}</b><span>${esc(dt)}</span></div><div><b>${m.reps.length}</b><span>${esc(t('sessions'))}</span></div><div><b>${m.p != null ? m.p + '%' : '—'}</b><span>${esc(t('lastScore'))}</span></div></div>
     <div class="chart">${m.reps.length ? topicChart(m, 520, 220, srCardRange) : `<div class="empty">${esc(t('noHistLong'))}</div>`}</div>
     <div class="acts"><button data-log="${m.i}">${esc(t('logReview'))}</button></div></article>`;

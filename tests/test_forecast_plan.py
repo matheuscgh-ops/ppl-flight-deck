@@ -1,5 +1,6 @@
 """Exam forecast + daily plan: UI and behaviour on desktop, laptop, iPad mini and iPhone — personal and demo."""
 import os, sys
+import sportys_track  # this suite is about the Sporty's track
 from playwright.sync_api import sync_playwright
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))

@@ -2,6 +2,7 @@
 can be typed as right answers of those questions (27 of 30 → 90%) — on the card and in the log dialog — or as a
 percentage, as before. Desktop, laptop, iPad mini and iPhone — personal and demo."""
 import os, sys
+import sportys_track  # this suite is about the Sporty's track
 from playwright.sync_api import sync_playwright
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))

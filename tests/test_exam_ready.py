@@ -4,6 +4,7 @@ The plan changes on its own as the exam gets close (final stretch from 21 days, 
 card has a readiness meter that opens a checklist, and the calibration dialog shows how far the forecast was from each
 practice test. None of it changes a statistic. Desktop, laptop, iPad mini and iPhone — personal and demo, en/pt/ja."""
 import os, sys
+import sportys_track  # this suite is about the Sporty's track
 from playwright.sync_api import sync_playwright
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))

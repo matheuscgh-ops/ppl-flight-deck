@@ -33,9 +33,22 @@ The built-in unit tests run in the page: `selfTest()` (or open the app with `#se
 2. Run the suites touched by the change, and `tests/test_audit.py` for any UI change.
 3. Commit `src/`, `tests/`, `tools/`, `build.py`, `README.md`, `index.html`, `demo.html`, `demo-next.html` and `docs/` together.
 
+## The Jeppesen track, and photos of answer sheets
+Two tracks (`src/js/core/track.js`), same engine, separate data. Never let a statistic of one read the other's.
+`selfTest()` is written for the Sporty's track; the Jeppesen one is covered by `tests/test_jeppesen.py`.
+When the owner sends photos of a finished section (his answer sheet and the pages of the test guide):
+1. Check every answer against the printed key, not only his ticks and crosses. Report any mark that disagrees with it.
+2. `src/js/data/jeppesen-log.js`: one entry per section and day (study day: before 6:00 counts as the day before). It adds
+   the scored session, a note per miss and the card's list. Never change the id of an old entry.
+3. `src/js/data/jeppesen-questions.js`: one question per new question of the guide, same number and ACS code, IN OUR OWN WORDS
+   (public repository: never paste the book's text or explanations), with the page of the theory PDF to read.
+4. `JEPP_SECTIONS` in `core/track.js`: set `n` (the real number of questions) of the section.
+   Stage checks (`model/stage-check.js`) draw from these questions as soon as the section has a session: nothing else to do.
+5. Build, run `tests/test_jeppesen.py` and `tests/test_build.py`, then publish.
+
 ## Layout
 - `src/index.html` markup (placeholders `@@CSS@@`, `@@JS@@`); `src/styles/` CSS in the order listed in `build.py`.
-- `src/js/core` config, helpers, state · `src/js/model` spaced repetition, forecast, practice tests, plan, schedule
+- `src/js/core` track, config, helpers, state · `src/js/model` spaced repetition, forecast, practice tests, plan, schedule
 - `src/js/views` dashboard, plan (week view, wizard), statistics, heat map, volume, carousels
 - `src/js/ui` charts, hover, dialogs/modal, navigation, header, settings · `src/js/sync` Gist sync
 - `src/demo` demo data and tour · `tests/` Playwright suites + `run_all.py`

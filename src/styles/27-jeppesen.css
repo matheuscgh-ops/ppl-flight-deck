@@ -1,0 +1,533 @@
+/* ===== the study track switch (Sporty's | Jeppesen), the chapter strip and the Questions tab ===== */
+.trackbar {
+  display: inline-flex;
+  align-self: flex-start;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 999px;
+  background: var(--panel2);
+  border: 1px solid var(--line);
+}
+.trackbar button {
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  border-radius: 999px;
+  padding: 5px 16px;
+  min-height: 30px;
+}
+.trackbar button.on {
+  background: var(--panel3, #343b44);
+  color: var(--ink);
+}
+.chapstrip {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  gap: 4px;
+  margin-top: 8px;
+}
+.chapcell {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: center;
+  gap: 0 5px;
+  padding: 3px 2px 7px;
+  min-height: 0;
+  border: 0;
+  border-radius: 6px;
+  background: var(--panel2);
+  color: var(--muted);
+  font-size: 12px;
+  overflow: hidden;
+}
+.chapcell.on b {
+  color: var(--ink);
+}
+.chapcell em,
+.qzchead em,
+.qzshead em,
+.qzsheet em {
+  font-style: normal;
+  font-weight: 700;
+}
+.chapcell i {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 3px;
+  background: var(--s3);
+}
+:is(.chapcell, .qzchead, .qzshead, .qzsheet) .sc-good {
+  color: var(--s3);
+}
+:is(.chapcell, .qzchead, .qzshead, .qzsheet) .sc-mid {
+  color: var(--s2);
+}
+:is(.chapcell, .qzchead, .qzshead, .qzsheet) .sc-low {
+  color: var(--bad, #ff8f86);
+}
+
+/* one-window dashboard: most sections start in To Do, so a long list scrolls inside its column */
+@media (min-width: 1100px) and (min-height: 1050px) {
+  .jepp #viewDash .board {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 0;
+    min-height: 0;
+  }
+  .jepp #viewDash .lanes {
+    flex: 1;
+    min-height: 0;
+    grid-template-rows: minmax(0, 1fr);
+  }
+  .jepp #viewDash .lane {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+  .jepp #viewDash .lanecards {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+  }
+  .jepp #viewDash .task {
+    flex: none;
+  }
+  .jepp #viewDash .center {
+    flex: 0 0 330px;
+  }
+}
+
+/* heat map: one row per chapter */
+.heatnow.bychap {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.hchap {
+  display: grid;
+  grid-template-columns: 190px 1fr;
+  gap: 6px;
+}
+.hchd {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.hchd b {
+  flex: none;
+  min-width: 34px;
+  padding: 3px 0;
+  border-radius: 5px;
+  text-align: center;
+  background: var(--panel2);
+  color: var(--muted);
+}
+.hchd em {
+  font-style: normal;
+  font-size: 12px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.hchs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+}
+.hmchap .hmn {
+  font-weight: 700;
+  color: var(--ink);
+}
+.hmchap .hmcc {
+  opacity: 0.55;
+}
+
+/* Questions tab */
+.qzhead {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+.qzacts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.qzhero {
+  padding: 16px 18px;
+}
+.qzduo {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: 12px;
+  align-items: start;
+}
+.qzrow {
+  display: grid;
+  grid-template-columns: 52px 1fr auto;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 8px 0;
+  text-align: left;
+  white-space: normal;
+  font-weight: 500;
+  background: transparent;
+  border: 0;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+}
+.qzrow:first-child {
+  border-top: 0;
+}
+.qzrow small {
+  display: block;
+  margin-top: 2px;
+  color: var(--muted);
+}
+.qzrow em {
+  font-style: normal;
+  color: var(--muted);
+  font-size: 12.5px;
+}
+.qzt {
+  border: 0;
+  border-radius: 6px;
+  text-align: center;
+  background: var(--panel2);
+  color: var(--muted);
+}
+.qzt.ok {
+  background: #24503f;
+  color: #c9f2e0;
+}
+.qzt.fixed {
+  background: #574419;
+  color: #ffe2a8;
+}
+.qzt.miss {
+  background: #6a2f2c;
+  color: #ffd5d1;
+}
+.qzrow .qzt {
+  padding: 5px 0;
+  font-size: 13px;
+}
+.qztiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(38px, 1fr));
+  gap: 4px;
+  margin-top: 8px;
+}
+.qztiles .qzt {
+  min-height: 34px;
+  padding: 0;
+}
+.qzlegend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin: 2px 0 10px;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+.qzlegend i {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  margin-right: 6px;
+  border-radius: 3px;
+  vertical-align: -1px;
+}
+.qzchap {
+  scroll-margin-top: 70px;
+}
+.qzchead {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  margin-top: 6px;
+  padding: 10px 12px;
+  text-align: left;
+  white-space: normal;
+}
+.qzchead b {
+  flex: 1;
+  min-width: 0;
+}
+.qzchead span {
+  color: var(--muted);
+}
+.qzchead i {
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: 3px;
+  height: 2px;
+  background: var(--line);
+}
+.qzchead u {
+  display: block;
+  height: 100%;
+  background: var(--s3);
+}
+.qzsec {
+  padding: 10px 12px;
+}
+.qzshead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 12px;
+}
+.qzsname {
+  font-weight: 650;
+}
+.qzshead .linkbtn {
+  margin-left: auto;
+}
+.qzsheet {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+}
+.qzsheet:first-child {
+  border-top: 0;
+}
+.qzsheet b {
+  flex: 1;
+}
+.modal.quizmodal {
+  width: min(620px, 100%);
+}
+.quizq {
+  margin: 14px 0;
+  font-size: 18px;
+  line-height: 1.4;
+}
+.quizopts {
+  display: grid;
+  gap: 8px;
+}
+.quizopts button {
+  padding: 12px 14px;
+  text-align: left;
+  white-space: normal;
+  font-size: 15px;
+  line-height: 1.35;
+}
+.quizopts button:disabled {
+  color: var(--ink2);
+  cursor: default;
+}
+.quizopts .right {
+  background: #24503f !important;
+  color: #c9f2e0 !important;
+}
+.quizopts .wrong {
+  background: #6a2f2c !important;
+  color: #ffd5d1 !important;
+}
+#quizWhy p {
+  margin: 10px 0 0;
+  line-height: 1.45;
+}
+#quizWhy .yes {
+  color: var(--s3);
+  font-weight: 700;
+}
+#quizWhy .no {
+  color: var(--bad, #ff8f86);
+  font-weight: 700;
+}
+.quizmiss small {
+  display: block;
+  color: var(--muted);
+}
+@media (max-width: 900px) {
+  .qzduo {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 640px) {
+  .trackbar {
+    display: flex;
+    align-self: stretch;
+  }
+  .trackbar button {
+    flex: 1;
+    min-height: 34px;
+  }
+  .chapstrip {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+  .hchap {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 3px;
+    margin-bottom: 4px;
+  }
+  .hchs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .qzrow {
+    grid-template-columns: 48px 1fr;
+  }
+  .qzrow em {
+    grid-column: 2;
+  }
+  .jepp .tabs button {
+    font-size: 10px !important;
+  }
+}
+/* six tabs on a laptop: a little tighter, so the header stays on one line */
+@media (min-width: 1300px) and (max-width: 1439px) {
+  .jepp .tabs button {
+    padding: 5px 9px !important;
+  }
+  .jepp .brandrow {
+    gap: 12px !important;
+  }
+}
+
+.qzhero .fch3 {
+  margin-top: 0;
+}
+#qzKpis {
+  margin-top: 14px;
+  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+  margin-bottom: 0;
+}
+:is(.chapcell, .qzchead, .qzshead, .qzsheet) em {
+  background: none !important;
+}
+/* Japanese "all" (すべて) is wider than its button in the row of eight intervals on phones */
+@media (max-width: 640px) {
+  html[lang='ja'] :is(.srrange, .volrange) button {
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+    font-size: 11px !important;
+    letter-spacing: -0.04em;
+  }
+}
+
+/* stage check */
+.stagecard {
+  padding: 16px 18px;
+}
+.stagerow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  margin-top: 12px;
+}
+.stagerow .flabel {
+  min-width: 70px;
+}
+.stseg {
+  flex-wrap: wrap;
+}
+.stready {
+  margin: 12px 0 0;
+  color: var(--s3);
+  font-weight: 650;
+}
+.stagehead {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+}
+.quizopts .sel {
+  background: #24456f !important;
+  border-color: #68a0ee !important;
+  color: #e6f0ff !important;
+}
+.stnav {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(34px, 1fr));
+  gap: 4px;
+  margin-top: 16px;
+}
+.stnav button {
+  min-height: 30px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: var(--panel2);
+  color: var(--muted);
+  font-size: 12px;
+}
+.stnav .done {
+  background: #2c3f57;
+  color: #d4e4fb;
+}
+.stnav .flag {
+  box-shadow: inset 0 0 0 2px var(--s2);
+}
+.stnav .cur {
+  outline: 2px solid var(--ink);
+  outline-offset: -2px;
+}
+.stbtns {
+  flex-wrap: wrap;
+  align-items: center;
+}
+.stbtns span {
+  flex: 1;
+}
+.stscore {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin-top: 10px;
+}
+.stscore b {
+  font-size: 44px;
+  line-height: 1.1;
+}
+.stscore.sc-good b {
+  color: var(--s3);
+}
+.stscore.sc-mid b {
+  color: var(--s2);
+}
+.stscore.sc-low b {
+  color: var(--bad, #ff8f86);
+}
+.stscore {
+  background: none !important;
+}
+.stsecs {
+  margin: 10px 0;
+}
+#stBody .quizmiss {
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+}
+#stBody .quizmiss p {
+  margin: 0 0 4px;
+}
+#stBody .quizmiss .yes {
+  color: var(--s3);
+}
+.jepp #planPt,
+.jepp #tsImport {
+  display: none;
+}
+
+/* the stage check is the main action there; logging another test is secondary */
+.jepp #tsAdd {
+  background: var(--panel2);
+  color: var(--ink);
+  border-color: var(--line2);
+}

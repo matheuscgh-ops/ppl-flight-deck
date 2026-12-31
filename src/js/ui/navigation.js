@@ -4,13 +4,16 @@
 const Navigation = (() => {
   let curView = 'dash';
   function showView(v, focus) {
+    if (v === 'quiz' && !JEPP) v = 'dash';
     curView = v;
     const sr = v === 'sr',
       pl = v === 'plan',
       ts = v === 'tests',
-      er = v === 'errors';
-    document.body.classList.toggle('srview', sr || pl || ts || er);
-    $('#viewDash').hidden = sr || pl || ts || er;
+      er = v === 'errors',
+      qz = v === 'quiz' && JEPP;
+    document.body.classList.toggle('srview', sr || pl || ts || er || qz);
+    $('#viewDash').hidden = sr || pl || ts || er || qz;
+    $('#viewQuiz').hidden = !qz;
     $('#viewErrors').hidden = !er;
     $('#viewSR').hidden = !sr;
     $('#viewPlan').hidden = !pl;
@@ -36,6 +39,9 @@ const Navigation = (() => {
       window.scrollTo(0, 0);
     } else if (ts) {
       renderTestsPage();
+      window.scrollTo(0, 0);
+    } else if (qz) {
+      renderQuestions();
       window.scrollTo(0, 0);
     } else if (er) {
       renderErrorsPage();
@@ -63,7 +69,9 @@ const Navigation = (() => {
             ? '#tests'
             : v === 'errors'
               ? '#errors'
-              : '#dashboard';
+              : v === 'quiz'
+                ? '#questions'
+                : '#dashboard';
     try {
       if (location.hash !== h) history.pushState({ v, focus }, '', h);
     } catch (e) {}
@@ -79,6 +87,7 @@ const Navigation = (() => {
     } else if (h === '#plan') showView('plan');
     else if (h === '#tests') showView('tests');
     else if (h === '#errors') showView('errors');
+    else if (h === '#questions') showView('quiz');
     else if (h === '#stats-tests') showView('sr', 'tests');
     else showView('dash');
   }

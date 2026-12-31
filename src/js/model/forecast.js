@@ -84,7 +84,7 @@ const Forecast = (() => {
    (root-mean-square, 4–12), or 6 until there are 3 tests */
   let _msd = null;
   function modelSD() {
-    const tests = scoredTests().slice(-5),
+    const tests = fullTests().slice(-5),
       key =
         todayISO() +
         '|' +

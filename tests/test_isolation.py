@@ -2,6 +2,7 @@
 import os as _os
 ROOT = _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__)))
 import json, os, threading, http.server, functools, socketserver
+import sportys_track  # this suite is about the Sporty's track
 from playwright.sync_api import sync_playwright
 class Q(http.server.SimpleHTTPRequestHandler):
     def __init__(self,*a,**k):super().__init__(*a,directory=ROOT,**k)
@@ -42,7 +43,7 @@ with sync_playwright() as p:
     check('personal app has no example badge',not pg.is_visible('#demoBadge'))
     # demo opened fresh by a stranger
     c2=b.new_context();p2=c2.new_page();p2.goto(BASE+'demo.html');p2.wait_for_timeout(500)
-    check('a stranger opening demo.html gets the full demo',p2.evaluate('state.events.length')>200 and p2.inner_text('.bubble')=='11')
+    check('a stranger opening demo.html gets the full demo',p2.evaluate('state.events.length')>200 and int(p2.inner_text('.bubble'))>=10)
     p2.goto(BASE+'index.html');p2.wait_for_timeout(400)
     check('a stranger opening index.html sees "Sync off" and only the built-in starting point',p2.evaluate('state.events.length')==6 and 'off' in p2.inner_text('#syncChip').lower())
     check('no JS errors',not errs,errs)

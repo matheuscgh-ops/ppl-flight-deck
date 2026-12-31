@@ -1,5 +1,6 @@
 """Weekly study-volume card (Strava-style): numbers, live updates, big view, layout — personal and demo, desktop and phone."""
 import os, sys
+import sportys_track  # this suite is about the Sporty's track
 from playwright.sync_api import sync_playwright
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))

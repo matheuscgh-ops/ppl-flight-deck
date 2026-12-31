@@ -39,6 +39,10 @@ One statistics engine feeds every screen, so the dashboard, the plan and the sta
 
 The *How it is calculated* sections in the app list every formula.
 
+## Two tracks: Sporty's and Jeppesen
+
+A switch at the top changes what the study is organised by: the 28 Sporty's topics, or the 30 sections (10 chapters) of the Jeppesen Private Pilot test guide. The app always opens on Jeppesen (the main resource now); Sporty's is one tap away. Same engine, two walled-off sets of data (`ppl-flight-deck-v13` / `ppl-flight-deck-jeppesen` in the browser, one file each in the Gist): no statistic of one uses anything from the other (`tests/test_jeppesen.py`). On the Jeppesen track progress weighs each section by its pages in the theory book, a **Questions** tab keeps every question answered, the misses with the page to read, the sheets recorded and a practice mode, and the heat map groups sections by chapter. A **Stage check** on the Practice tests tab draws a balanced practice test from the covered sections (rules in `src/js/model/stage-check.js`). How a photographed answer sheet becomes data: see CLAUDE.md.
+
 ## Features
 
 - **Ready for the exam?:** a bar under the countdown (one segment per check) opens a checklist: practice tests at your goal, chance to pass ≥ 90%, every topic studied, none below 70%, reviews up to date. It also shows the exam phase and **how right the forecast has been** (the forecast the day before each practice test vs. your score: average miss and Brier score). It only reads your data.
@@ -83,7 +87,7 @@ src/index.html          page markup (placeholders @@CSS@@ and @@JS@@)
 src/styles/             CSS, one file per component, concatenated in order
 src/i18n/               translations (English, Português, 日本語)
 src/js/core/            config, helpers, state and saving
-src/js/data/            your study history (personal app only)
+src/js/data/            your study history, book sessions and practice questions (personal app only)
 src/js/model/           spaced repetition, forecast, practice tests, plan, policy (what to study), exam import
 src/js/views/           dashboard, plan, statistics, heat map, volume, carousels …
 src/js/ui/              charts, hover, dialogs (shared modal wiring), navigation, header, settings

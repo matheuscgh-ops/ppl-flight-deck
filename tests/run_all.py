@@ -4,6 +4,7 @@ Setup (once):   pip install playwright && python -m playwright install chromium
 Run:            python tests/run_all.py
 """
 import os, re, subprocess, sys, json
+import sportys_track  # this suite is about the Sporty's track
 from playwright.sync_api import sync_playwright
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -54,6 +55,7 @@ suites = [('End-to-end (index.html)', ['test_e2e.py', os.path.join(ROOT, 'index.
           ('28 topics and the ASA Prepware chapter', ['test_asa.py']),
           ('The study day runs past midnight', ['test_study_day.py']),
           ('Planner v2: evidence, ACS shares, one policy, energy and time, AI test import', ['test_planner_v2.py']),
+          ("Jeppesen track: the wall, statistics recomputed, Questions tab, sync, layout", ['test_jeppesen.py']),
           ('Build (single source)', ['test_build.py'])]
 for title, args in suites:
     out = subprocess.run([sys.executable, os.path.join(HERE, args[0]), *args[1:]], capture_output=True, text=True, cwd=ROOT).stdout

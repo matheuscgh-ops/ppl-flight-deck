@@ -14,7 +14,7 @@ const Readiness = (() => {
     WEAK = 70;
   function readiness() {
     const b = blended(),
-      last = scoredTests().slice(-3),
+      last = fullTests().slice(-3),
       avg = last.length ? last.reduce((a, x) => a + x.score, 0) / last.length : null,
       unscored = TOPICS.map((_, i) => i).filter(i => state.scores[i] == null),
       weak = TOPICS.map((_, i) => i).filter(i => state.scores[i] != null && state.scores[i] < WEAK),

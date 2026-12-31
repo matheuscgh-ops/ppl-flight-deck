@@ -3,6 +3,8 @@ Each test gets a fresh browser context (empty localStorage) unless it says other
 import os as _os
 ROOT = _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__)))
 import json, os, sys, shutil, traceback, re, tempfile
+import fixed_clock  # the fixtures have fixed dates
+import sportys_track  # this suite is about the Sporty's track
 from playwright.sync_api import sync_playwright
 
 FILE = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, 'index.html'))

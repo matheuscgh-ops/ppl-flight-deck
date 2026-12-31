@@ -1,5 +1,6 @@
 """Interval selector (7D / 1M / 3M / All) for the spaced-repetition charts — preview panel and Full analysis, desktop and phone."""
 import os, sys
+import sportys_track  # this suite is about the Sporty's track
 from playwright.sync_api import sync_playwright
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
