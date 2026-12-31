@@ -1,5 +1,6 @@
 """Calendar, streak (Strava strip) and day-summary tests — desktop and phone, personal and demo."""
 import os, sys
+import sportys_track  # this suite is about the Sporty's track
 from playwright.sync_api import sync_playwright
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))

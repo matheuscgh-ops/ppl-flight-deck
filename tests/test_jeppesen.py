@@ -33,7 +33,11 @@ with sync_playwright() as p:
     # ---------- the wall ----------
     c = b.new_context(viewport={'width': 1440, 'height': 900}, accept_downloads=True); pg = page(c); ev = pg.evaluate
     pg.goto(BASE + 'index.html'); pg.wait_for_timeout(400)
-    check("opens on Sporty's, the switch shows it, no Questions tab there", ev("TRACK") == 'sportys' and ev("TOPICS.length") == 28 and pg.is_visible('#trackBar .on[data-track=sportys]') and not pg.is_visible('.tabs [data-view=quiz]'))
+    check('a first visit opens on Jeppesen', ev("TRACK") == 'jeppesen' and pg.is_visible('.tabs [data-view=quiz]'))
+    switch(pg, 'sportys'); p0 = page(c); p0.goto(BASE + 'index.html'); p0.wait_for_timeout(300)
+    check("a new visit opens on Jeppesen again, whatever the last one ended on; a reload stays on the chosen one", p0.evaluate("TRACK") == 'jeppesen' and (pg.reload() or True) and ev("TRACK") == 'sportys'); p0.close()
+    ev(f"localStorage.removeItem('{JP}')")
+    check("Sporty's: the switch shows it, no Questions tab there", ev("TRACK") == 'sportys' and ev("TOPICS.length") == 28 and pg.is_visible('#trackBar .on[data-track=sportys]') and not pg.is_visible('.tabs [data-view=quiz]'))
     ev("commit(()=>{state.tests.push({id:'tX',date:todayISO(),q:60,score:97});state.deadline=addDays(todayISO(),60);state.paces=[{id:'p1',topic:0,date:todayISO(),n:10,min:9,est:10,src:'tick'}];state.lang='pt'},'x')")
     STAT = "JSON.stringify([forecast().mu,forecast().pass,blended().mu,blended().sd,srAll().map(m=>[m.i,m.R,m.S,m.mastery,m.next]),state.scores,counts(),volWeek.textContent,readiness().ok])"
     sp_stat, sp_raw = ev(STAT), ls(pg, SP)
@@ -73,7 +77,7 @@ with sync_playwright() as p:
 
     # ---------- the transcribed sessions, and the statistics recomputed from the raw data ----------
     c = b.new_context(viewport={'width': 1440, 'height': 900}); pg = page(c); ev = pg.evaluate
-    pg.goto(BASE + 'index.html'); ev("localStorage.setItem('ppl-flight-deck-track','jeppesen')"); pg.reload(); pg.wait_for_timeout(400)
+    pg.goto(BASE + 'index.html'); ev("sessionStorage.setItem('ppl-flight-deck-track','jeppesen')"); pg.reload(); pg.wait_for_timeout(400)
     D = ev("({log:JEPP_LOG,bank:JEPP_QUESTIONS.map(q=>({id:q.id,s:q.section,n:q.options.length,u:new Set(q.options).size,r:q.read})),top:TOPICS.map(x=>({code:x.code,q:x.q,known:x.known,pages:x.pages,at:x.at,ch:x.chapter})),ev:state.events,sc:state.scores,today:todayISO(),dl:state.deadline})")
     T = D['top']; ix = {x['code']: i for i, x in enumerate(T)}
     check('the 30 sections cover 600 pages of the theory book', sum(x['pages'] for x in T) == 600)
@@ -149,7 +153,7 @@ with sync_playwright() as p:
         body = {'id': 'g1', 'files': {k: {'content': v} for k, v in gist['files'].items()}}
         r.fulfill(status=200, body=json.dumps([body] if 'per_page' in u else body), headers=H)
     c = b.new_context(viewport={'width': 1440, 'height': 900}); c.route('https://api.github.com/**', gh); pg = page(c); ev = pg.evaluate
-    pg.goto(BASE + 'index.html'); pg.wait_for_timeout(300); ev("syncConnect('ghp_T')"); pg.wait_for_timeout(300)
+    pg.goto(BASE + 'index.html'); pg.wait_for_timeout(300); switch(pg, 'sportys'); ev(f"localStorage.removeItem('{JP}')"); ev("syncConnect('ghp_T')"); pg.wait_for_timeout(300)
     A, J = 'ppl-flight-deck.json', 'ppl-flight-deck-jeppesen.json'; sp_cloud = gist['files'][A]
     switch(pg, 'jeppesen'); pg.wait_for_timeout(600)
     check('the Jeppesen track syncs to its own file in the same Gist', J in gist['files'] and json.loads(gist['files'][J])['track'] == 'jeppesen')
@@ -157,14 +161,14 @@ with sync_playwright() as p:
     check("its pushes never write the Sporty's file", gist['files'][A] == sp_cloud and all(len(x) == 1 for x in gist['patches']))
     check('the token never goes to the Gist', 'ghp_T' not in json.dumps(gist['files']))
     c2 = b.new_context(viewport={'width': 1440, 'height': 900}); c2.route('https://api.github.com/**', gh); p2 = page(c2)
-    p2.goto(BASE + 'index.html'); p2.evaluate(f"localStorage.setItem('ppl-flight-deck-track','jeppesen');localStorage.setItem('{SY}',JSON.stringify({{token:'ghp_T',gistId:'g1',login:'me'}}))"); p2.reload(); p2.wait_for_timeout(700)
+    p2.goto(BASE + 'index.html'); p2.evaluate(f"sessionStorage.setItem('ppl-flight-deck-track','jeppesen');localStorage.setItem('{SY}',JSON.stringify({{token:'ghp_T',gistId:'g1',login:'me'}}))"); p2.reload(); p2.wait_for_timeout(700)
     check('a second device gets the cards, with each sheet once', p2.evaluate("state.statuses[4]") == 'Doing' and p2.evaluate("new Set(state.events.map(e=>e.id)).size===state.events.length") and p2.evaluate(f"state.events.filter(e=>e.id.startsWith('jp:')).length") == len(D['log']))
     c.close(); c2.close()
 
     # ---------- an exam date in the past ----------
     c = b.new_context(viewport={'width': 1440, 'height': 900}); pg = page(c); ev = pg.evaluate
     for tr in ('sportys', 'jeppesen'):
-        pg.goto(BASE + 'index.html'); ev(f"localStorage.setItem('ppl-flight-deck-track','{tr}')"); pg.reload(); pg.wait_for_timeout(300)
+        pg.goto(BASE + 'index.html'); ev(f"sessionStorage.setItem('ppl-flight-deck-track','{tr}')"); pg.reload(); pg.wait_for_timeout(300)
         ev("commit(()=>state.deadline=addDays(todayISO(),-30),'x');goView('sr')"); pg.wait_for_timeout(250)
         check(f'{tr}: exam date passed → no exam line on the charts, nothing drawn left of the axis', ev("document.querySelectorAll('#viewSR .cexam').length") == 0 and ev("[...document.querySelectorAll('#fcChart line,#fcChart circle')].every(l=>+(l.getAttribute('x1')??l.getAttribute('cx'))>=35)"))
     a = ev("(()=>{state.tests=[5,4,3,2,1].map(k=>({id:'t'+k,date:addDays(todayISO(),-k*6),q:60,score:60+k*5}));state.settings.halfLife=7;const x=forecastRecord().mae;state.settings.halfLife=21;return [x,forecastRecord().mae]})()")
@@ -183,7 +187,7 @@ with sync_playwright() as p:
       if(/undefined|NaN|\\{[a-zA-Z]+\\}/.test(document.body.innerText))out.push('raw text: '+(document.body.innerText.match(/.{0,20}(undefined|NaN|\\{[a-zA-Z]+\\}).{0,20}/)||[''])[0]);
       return out}"""
     for name, o in DEV:
-        c = b.new_context(**o); pg = page(c); pg.goto(BASE + 'index.html'); pg.evaluate("localStorage.setItem('ppl-flight-deck-track','jeppesen')"); pg.reload(); pg.wait_for_timeout(300); bad = []
+        c = b.new_context(**o); pg = page(c); pg.goto(BASE + 'index.html'); pg.evaluate("sessionStorage.setItem('ppl-flight-deck-track','jeppesen')"); pg.reload(); pg.wait_for_timeout(300); bad = []
         for lg in ('en', 'pt', 'ja'):
             pg.evaluate(f"document.querySelector('.flag[data-lang={lg}]').click()")
             for v in ('dash', 'plan', 'errors', 'quiz', 'tests', 'sr'):

@@ -2,6 +2,7 @@
 Statistics, Practice tests tab, dashboard preview and the dialogs opened from the dashboard. Touch devices: no hover UI.
 Also: the interval selector for all small topic charts."""
 import os, sys
+import sportys_track  # this suite is about the Sporty's track
 from playwright.sync_api import sync_playwright
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 26_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1'

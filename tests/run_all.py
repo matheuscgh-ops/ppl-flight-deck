@@ -4,6 +4,7 @@ Setup (once):   pip install playwright && python -m playwright install chromium
 Run:            python tests/run_all.py
 """
 import os, re, subprocess, sys, json
+import sportys_track  # this suite is about the Sporty's track
 from playwright.sync_api import sync_playwright
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))

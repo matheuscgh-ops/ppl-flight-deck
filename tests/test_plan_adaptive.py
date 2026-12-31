@@ -2,6 +2,7 @@
 titles that never overlap, and the Kanban "done today" tick. Desktop, laptop, iPad mini and iPhone — personal and demo.
 Nothing here may change your statistics: those are compared before and after every action that should not touch them."""
 import os, sys
+import sportys_track  # this suite is about the Sporty's track
 from playwright.sync_api import sync_playwright
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))

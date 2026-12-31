@@ -4,6 +4,7 @@ untranslated English on the Portuguese and Japanese screens, the page wider than
 JavaScript errors, browser pop-ups. Then checks that the same number is the same everywhere it is shown
 (forecast, recall, heat, volume, progress, practice tests, today's plan, carousel)."""
 import os, sys, re
+import sportys_track  # this suite is about the Sporty's track
 from playwright.sync_api import sync_playwright
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))

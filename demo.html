@@ -9037,7 +9037,7 @@ svg.tick {
     </div>
   </header>
 
-  <div class="trackbar" id="trackBar" role="group" data-tt="trackTitle" hidden><button type="button" data-track="sportys">Sporty’s</button><button type="button" data-track="jeppesen">Jeppesen</button></div>
+  <div class="trackbar" id="trackBar" role="group" data-tt="trackTitle" hidden><button type="button" data-track="jeppesen">Jeppesen</button><button type="button" data-track="sportys">Sporty’s</button></div>
 
   <div class="view" id="viewDash">
   <div class="toprow">
@@ -9476,7 +9476,8 @@ function expose(vars) {
      sportys    the 28 topics of the Sporty's question bank (the original app)
      jeppesen   the sections of the Jeppesen "FAA Airman Knowledge Private Pilot Test Guide" (10 chapters, 30 sections)
    The track is read once, before everything else, and decides TOPICS (see Config), the storage key and the Gist file, so
-   every screen and every formula works on either track, each on its own data only (tests/test_jeppesen.py checks it). Switching saves it and reloads.
+   every screen and every formula works on either track, each on its own data only (tests/test_jeppesen.py checks it). Switching
+   reloads the page. The app always opens on Jeppesen; Sporty's is one tap away and lasts for that visit.
    The demo has the Sporty's track only.
 
    SIZES, three different things:
@@ -9490,23 +9491,25 @@ const Track = (() => {
     IDS = ['sportys', 'jeppesen'];
   function readTrack() {
     if (BUILD.demo) return 'sportys';
+    /* the tab chosen in this visit (it survives a reload); every new visit opens on Jeppesen, the main resource */
     let v = null;
     try {
-      v = localStorage.getItem(KEY);
+      v = sessionStorage.getItem(KEY);
     } catch (e) {}
-    /* a file made with Save HTML opens on the track it was saved from */
+    /* a file made with Save HTML opens on the track it was saved from (Sporty's data has no mark) */
     if (!IDS.includes(v))
       try {
-        v = JSON.parse(document.getElementById('embedded').textContent).track;
+        const o = JSON.parse(document.getElementById('embedded').textContent);
+        if (o && Array.isArray(o.statuses)) v = o.track || 'sportys';
       } catch (e) {}
-    return IDS.includes(v) ? v : 'sportys';
+    return IDS.includes(v) ? v : 'jeppesen';
   }
   const TRACK = readTrack(),
     JEPP = TRACK === 'jeppesen';
   function setTrack(id) {
     if (!IDS.includes(id) || id === TRACK || BUILD.demo) return;
     try {
-      localStorage.setItem(KEY, id);
+      sessionStorage.setItem(KEY, id);
     } catch (e) {}
     location.reload();
   }

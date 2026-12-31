@@ -2,6 +2,7 @@
 width, a training-log card and a spaced-repetition card that open the real calendar and preview in a maximized card,
 and the Kanban where it was. Larger screens are unchanged. Desktop, laptop, iPad mini and iPhone — personal and demo."""
 import os, sys
+import sportys_track  # this suite is about the Sporty's track
 from playwright.sync_api import sync_playwright
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))

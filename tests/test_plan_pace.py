@@ -7,6 +7,7 @@ Refresh: blocks already done but planned for later move before now (nothing over
 is filled; topic blocks left undone on earlier days move forward ("moved"); a ticked topic is not planned again the
 same day. None of it changes a statistic. Desktop and phone — personal and demo."""
 import os, sys
+import sportys_track  # this suite is about the Sporty's track
 from playwright.sync_api import sync_playwright
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))

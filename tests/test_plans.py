@@ -3,6 +3,7 @@
 (daily → weekly → suggestion), done / missed marks, your own activities, sync merge and backup.
 Desktop, laptop, iPad mini and iPhone — personal and demo."""
 import os, sys, json
+import sportys_track  # this suite is about the Sporty's track
 from playwright.sync_api import sync_playwright
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
