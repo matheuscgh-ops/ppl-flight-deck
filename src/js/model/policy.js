@@ -17,6 +17,7 @@
        timing (each from a different fact, never the same evidence twice):
          × 1.2   review due by spaced repetition (or misses imported in an "errors only" test)
          × 1.25  left undone in a plan during the last 7 days (or moved by Refresh plan)
+         × 2.5   Jeppesen track: a new section of a chapter already started (finish the chapter before the next one)
          × 0.8   new material in the final stretch (8–21 days); none at all in the last week
      coverage: each day the 2 topics untouched longest (14 days or more, or never; the highest risk first among
        equals) are raised to at least the day's median value per minute, so small, rarely tested or hard topics keep
@@ -48,6 +49,7 @@ const Policy = (() => {
     T_DUE = 1.2,
     T_PENDING = 1.25,
     T_NEW_STRETCH = 0.8,
+    T_CHAPTER = 2.5,
     TEST_VALUE = 60;
   const ENERGY = {
     low: { test: false, chunk: 20, order: 'easy' },
@@ -123,6 +125,10 @@ const Policy = (() => {
       missed = typeof missedTopics === 'function' ? missedTopics(date) : new Set(),
       carry = opts.carry || new Set(),
       out = [];
+    /* chapters of the book with at least one section studied by then */
+    const started = new Set(
+      JEPP ? state.events.filter(e => e.kind !== 'move' && e.date <= date).map(e => TOPICS[e.topic].chapter) : []
+    );
     TOPICS.forEach((x, i) => {
       const m = srModel(i, date, true),
         status = state.statuses[i],
@@ -176,6 +182,7 @@ const Policy = (() => {
       const timing =
         (due || m.examMisses ? T_DUE : 1) *
         (missed.has(i) || reason === 'carried' ? T_PENDING : 1) *
+        (reason === 'new' && started.has(x.chapter) ? T_CHAPTER : 1) *
         (reason === 'new' && phase === 'stretch' ? T_NEW_STRETCH : 1);
       const t = opts.minutesFor(i, m, pNow),
         per = opts.withReview ? t.answer + t.review : t.answer;

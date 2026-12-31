@@ -296,7 +296,7 @@ const Settings = (() => {
     if (!(await ask(t('setResetAsk'), t('setReset')))) return;
     const keepLang = lang;
     commit(() => {
-      state = normalize(defaultState()) || defaultState();
+      state = normalize(JEPP ? jeppDefault() : defaultState()) || defaultState();
       state.lang = keepLang;
       state.plans = state.plans || [];
     }, t('setResetDone'));

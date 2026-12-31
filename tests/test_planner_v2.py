@@ -3,6 +3,7 @@ calendar and the week; energy and time; projections that are never evidence; pra
 (import, preview, validation, duplicates, atomic apply, undo); explanations under each suggestion; backups, sync and
 old data. Desktop and phone — personal and demo."""
 import os, sys, json
+import fixed_clock  # the fixtures have fixed dates
 from playwright.sync_api import sync_playwright
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))

@@ -22,11 +22,12 @@ const Dashboard = (() => {
     $('#demoBadge').hidden = $('#clearDemo').hidden = $('#demoSep').hidden = !hasDemo;
   }
   function counts() {
-    return STATUS.map(s => TOPICS.reduce((a, x, i) => a + (state.statuses[i] === s ? x.q : 0), 0));
+    return STATUS.map(s => TOPICS.reduce((a, x, i) => a + (state.statuses[i] === s ? unitOf(i) : 0), 0));
   }
   function renderProgress() {
     const c = counts();
-    $('#total').textContent = tf('total', fmt(TOTAL));
+    $('#total').textContent = JEPP ? sectionsDone() : tf('total', fmt(TOTAL));
+    renderChapters();
     $('#track').innerHTML = c
       .map((q, i) => {
         const p = (q / TOTAL) * 100;
@@ -36,10 +37,36 @@ const Dashboard = (() => {
     $('#legend').innerHTML = c
       .map(
         (q, i) =>
-          `<div class="lg" data-i="${i}"><span class="dot" style="background:${COLORS[i]}"></span><div><strong>${esc(label(STATUS[i]))}</strong><small>${tf('qn', fmt(q))} · ${fmt((q / TOTAL) * 100, 1)}%</small></div></div>`
+          `<div class="lg" data-i="${i}"><span class="dot" style="background:${COLORS[i]}"></span><div><strong>${esc(label(STATUS[i]))}</strong><small>${JEPP ? '' : tf('qn', fmt(q)) + ' · '}${fmt((q / TOTAL) * 100, 1)}%</small></div></div>`
       )
       .join('');
   }
+  /* Jeppesen track: sections already studied, and their share of the theory book's pages */
+  function sectionsDone() {
+    const cs = chapterStats(),
+      n = cs.reduce((a, c) => a + c.done, 0),
+      read = cs.reduce((a, c) => a + c.read, 0);
+    return t('secDone')
+      .replace('{n}', n)
+      .replace('{t}', TOPICS.length)
+      .replace('{p}', fmt((100 * read) / TOTAL));
+  }
+  /* one cell per chapter under the bar: sections studied and the score of the questions done; a click opens it */
+  function renderChapters() {
+    const box = $('#chapStrip');
+    box.hidden = !JEPP;
+    if (!JEPP) return;
+    box.innerHTML = chapterStats()
+      .map(
+        c =>
+          `<button type="button" class="chapcell${c.done ? ' on' : ''}" data-chap="${c.n}" title="${esc(`${c.n} · ${c.name}`)}"><b>${c.n}</b><span class="chapfrac">${c.done}/${c.ids.length}</span>${c.pct == null ? '' : `<em class="sc-${c.pct >= GOAL ? 'good' : c.pct >= 70 ? 'mid' : 'low'}">${c.pct}%</em>`}<i style="width:${(100 * c.read) / c.pages}%"></i></button>`
+      )
+      .join('');
+  }
+  $('#chapStrip').onclick = e => {
+    const b = e.target.closest('[data-chap]');
+    if (b) openChapter(+b.dataset.chap);
+  };
   function streakInfo() {
     const set = new Set(state.events.map(e => e.date).concat((state.tests || []).map(x => x.date)));
     const d = studyNow();
@@ -215,9 +242,9 @@ const Dashboard = (() => {
     $('#lanes').innerHTML = STATUS.map((s, j) => {
       const keys = orderOf().filter(k => (typeof k === 'number' ? state.statuses[k] === s : cardOf(k)?.status === s)),
         ids = keys.filter(k => typeof k === 'number');
-      const q = ids.reduce((a, i) => a + TOPICS[i].q, 0);
+      const q = ids.reduce((a, i) => a + unitOf(i), 0);
       const own = keys.length - ids.length;
-      return `<div class="lane" data-lane="${j}" style="--accent:${COLORS[j]}"><div class="lanehead"><span class="lname">${esc(label(s))}</span><span class="lcount">${ids.length}${own ? ' + ' + own : ''} · ${tf('qn', fmt(q))}</span><button type="button" class="laneadd" data-cact="open" data-lane-add="${j}" aria-label="${esc(t('addCard'))}" title="${esc(t('addCard'))}">+</button></div><div class="lanecards${laneCols[j] > 1 ? ' multi' : ''}" style="${laneCols[j] > 1 ? `column-count:${laneCols[j]}` : ''}">${keys
+      return `<div class="lane" data-lane="${j}" style="--accent:${COLORS[j]}"><div class="lanehead"><span class="lname">${esc(label(s))}</span><span class="lcount">${ids.length}${own ? ' + ' + own : ''}${JEPP ? '' : ' · ' + tf('qn', fmt(q))}</span><button type="button" class="laneadd" data-cact="open" data-lane-add="${j}" aria-label="${esc(t('addCard'))}" title="${esc(t('addCard'))}">+</button></div><div class="lanecards${laneCols[j] > 1 ? ' multi' : ''}" style="${laneCols[j] > 1 ? `column-count:${laneCols[j]}` : ''}">${keys
         .map(i => {
           if (typeof i !== 'number') return ownCardHTML(cardOf(i));
           const x = TOPICS[i],
@@ -225,7 +252,7 @@ const Dashboard = (() => {
             sc = v == null ? 'none' : v >= GOAL ? 'good' : v >= 70 ? 'mid' : 'low';
           const ls = seen[i] ? diffDays(seen[i], today) : null;
           const last = ls == null ? '' : ls <= 0 ? t('todayShort') : tf('ago', ls);
-          return `<div class="task${checkedToday(i) ? ' checked' : ''}" tabindex="0" role="button" data-topic="${i}" aria-label="${esc(x.name)}" title="${esc(x.name + (asaShort(i) ? '\n' + asaLong(i) : ''))}">${checkHTML(i)}<div class="tname">${esc(x.name)}</div>${asaShort(i) ? `<div class="tasa">${esc(asaShort(i))}</div>` : ''}<div class="tmeta">${plannedToday(i) ? `<span class="hasplan" title="${esc(t('qPlannedTip'))}"><b class="qplan">${plannedToday(i)}</b><i class="qtot">/${esc(tf('qn', x.q))}</i><i class="qshort">${lang === 'ja' ? '' : ' '}${esc(tf('qn', '').trim())}</i></span>` : `<span>${tf('qn', x.q)}</span>`}<span class="score sc-${sc}" title="${esc(t('editScore'))}">${v == null ? '—' : v + '%'}</span><span class="last">${esc(last)}</span></div></div>`;
+          return `<div class="task${checkedToday(i) ? ' checked' : ''}" tabindex="0" role="button" data-topic="${i}" aria-label="${esc(x.name)}" title="${esc(x.name + (asaShort(i) ? '\n' + asaLong(i) : ''))}">${checkHTML(i)}<div class="tname">${esc(x.name)}</div>${asaShort(i) ? `<div class="tasa">${esc(asaShort(i))}</div>` : ''}<div class="tmeta">${plannedToday(i) ? `<span class="hasplan" title="${esc(t('qPlannedTip'))}"><b class="qplan">${plannedToday(i)}</b><i class="qtot">${JEPP ? ' ' + esc(tf('qn', '').trim()) : '/' + esc(sizeLabel(i))}</i><i class="qshort">${lang === 'ja' ? '' : ' '}${esc(tf('qn', '').trim())}</i></span>` : `<span>${sizeLabel(i)}</span>`}<span class="score sc-${sc}" title="${esc(t('editScore'))}">${v == null ? '—' : v + '%'}</span><span class="last">${esc(last)}</span></div></div>`;
         })
         .join('')}${composerHTML(j)}</div></div>`;
     }).join('');
@@ -426,6 +453,7 @@ const Dashboard = (() => {
     if (!$('#viewPlan').hidden) renderPlanPage();
     if (!$('#viewTests').hidden) renderTestsPage();
     if (!$('#viewErrors').hidden) renderErrorsPage();
+    if (!$('#viewQuiz').hidden) renderQuestions();
     if (typeof renderSyncChip === 'function') renderSyncChip();
     if (typeof renderNowBar === 'function') renderNowBar();
   }

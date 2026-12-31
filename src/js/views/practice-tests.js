@@ -48,7 +48,7 @@ const PracticeTestsView = (() => {
         }
       }
       g += `<line class="ctoday" x1="${f(X(today))}" x2="${f(X(today))}" y1="${T}" y2="${T + ph}"/>`;
-      if (xE <= x1)
+      if (xE >= 0 && xE <= x1)
         g += `<line class="cexam" x1="${f(X(xE))}" x2="${f(X(xE))}" y1="${T}" y2="${T + ph}"/><text class="cx" x="${f(X(xE) - 3)}" y="${T - 3}" text-anchor="end" style="fill:var(--exam)">${esc(t('examShort'))}</text>`;
     }
     g += `<line class="c70" x1="${L}" x2="${w - R}" y1="${f(Y(70))}" y2="${f(Y(70))}"/><line class="c85" x1="${L}" x2="${w - R}" y1="${f(Y(GOAL))}" y2="${f(Y(GOAL))}"/>`;

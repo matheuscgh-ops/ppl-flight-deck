@@ -115,7 +115,8 @@ const PracticeTestModel = (() => {
       if (yb >= GOAL) cross = 'already';
       else if (reg.b > 0 && GOAL - yb < reg.b * TAU) {
         const xc = xb - TAU * Math.log(1 - (GOAL - yb) / (reg.b * TAU));
-        cross = xc <= xE ? addDays(base, Math.ceil(xc)) : 'late';
+        /* after the exam date there is no "before the exam" to miss */
+        cross = xc <= xE || state.deadline < today ? addDays(base, Math.ceil(xc)) : 'late';
       } else cross = 'never';
     }
     return { n: pts.length, pts, reg, base, from, cross, exam, list, proj };
@@ -157,7 +158,11 @@ const PracticeTestModel = (() => {
         '|' +
         (state.exams || []).length +
         '|' +
-        GOAL;
+        GOAL +
+        '|' +
+        pref('halfLife') +
+        '|' +
+        (state.events.at(-1) || {}).id;
     if (_rec && _rec.k === key) return _rec.v;
     const rows = all.map(x => {
       const b = blended(addDays(x.date, -1));

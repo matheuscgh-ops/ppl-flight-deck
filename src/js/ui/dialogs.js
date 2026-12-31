@@ -27,8 +27,13 @@ const Dialogs = (() => {
     mKind = kind;
     const x = TOPICS[i];
     $('#mTitle').textContent = x.name;
-    $('#mDesc').textContent =
-      tf('qn', x.q) + (state.scores[i] == null ? '' : ` · ${state.scores[i]}%`) + ` · ${label(state.statuses[i])}`;
+    $('#mDesc').textContent = [
+      sizeLabel(i),
+      state.scores[i] == null ? '' : `${state.scores[i]}%`,
+      label(state.statuses[i]),
+    ]
+      .filter(Boolean)
+      .join(' · ');
     $('#mAsa').textContent = asaLong(i);
     $('#mAsa').hidden = !asaLong(i);
     $('#mScore').value = state.scores[i] ?? '';

@@ -39,7 +39,8 @@ const HeatMap = (() => {
       for (let k = r.cells.length - 1; k >= 0; k--) if (r.cells[k]) return r.cells[k].heat;
       return Infinity;
     };
-    rows.sort((a, b) => last(a) - last(b) || TOPICS[b.i].q - TOPICS[a.i].q);
+    /* the book's order on the Jeppesen track, coldest first on the other */
+    if (!JEPP) rows.sort((a, b) => last(a) - last(b) || TOPICS[b.i].q - TOPICS[a.i].q);
     return { ends, rows, len: H.len };
   }
   /* colors spread over the range that matters (≤ 50 cold blue … ≥ 95 hot red) so 80 vs 95 is clearly different */
@@ -76,6 +77,11 @@ const HeatMap = (() => {
   /* text on a square stays readable on both ends of the scale */
   const inkOn = heat => (heat >= 88 || heat <= 56 ? '#fff' : '#15181c');
 
+  /* a chapter is as warm as the average of its sections that have results */
+  const chapterHeat = cells => {
+    const h = cells.filter(Boolean).map(c => c.heat);
+    return h.length ? Math.round(h.reduce((a, b) => a + b, 0) / h.length) : null;
+  };
   /* compact view on the Statistics page: today only, one tile per topic, coldest first */
   function renderHeatNow() {
     const box = $('#heatNow');
@@ -83,13 +89,19 @@ const HeatMap = (() => {
     const rows = TOPICS.map((x, i) => ({ i, c: heatAt(i, todayISO()) })).sort(
       (a, b) => (a.c ? a.c.heat : Infinity) - (b.c ? b.c.heat : Infinity) || TOPICS[b.i].q - TOPICS[a.i].q
     );
-    box.innerHTML = rows
-      .map(({ i, c }) =>
-        c
-          ? `<span class="hnt" data-hi="${i}" style="background:${heatColor(c.heat)};color:${inkOn(c.heat)}"><b>${pref('heatNums') ? c.heat : ''}</b><em>${esc(TOPICS[i].name)}</em></span>`
-          : `<span class="hnt empty" data-hi="${i}"><b>—</b><em>${esc(TOPICS[i].name)}</em></span>`
-      )
-      .join('');
+    const tile = ({ i, c }) =>
+      c
+        ? `<span class="hnt" data-hi="${i}" style="background:${heatColor(c.heat)};color:${inkOn(c.heat)}"><b>${pref('heatNums') ? c.heat : ''}</b><em>${esc(TOPICS[i].name)}</em></span>`
+        : `<span class="hnt empty" data-hi="${i}"><b>—</b><em>${esc(TOPICS[i].name)}</em></span>`;
+    box.classList.toggle('bychap', JEPP);
+    /* Jeppesen track: a row per chapter (its average on the left) with its sections, in the book's order */
+    box.innerHTML = !JEPP
+      ? rows.map(tile).join('')
+      : JEPP_CHAPTERS.map(ch => {
+          const own = rows.filter(r => TOPICS[r.i].chapter === ch.n).sort((a, b) => a.i - b.i),
+            v = chapterHeat(own.map(r => r.c));
+          return `<div class="hchap"><span class="hchd" title="${esc(ch.name)}"><b${v == null ? '' : ` style="background:${heatColor(v)};color:${inkOn(v)}"`}>${v ?? '—'}</b><em>${ch.n} · ${esc(ch.name)}</em></span><div class="hchs">${own.map(tile).join('')}</div></div>`;
+        }).join('');
   }
   function renderHeat() {
     document.querySelectorAll('[data-heatr] button').forEach(b => b.classList.toggle('on', b.dataset.hr === heatRange));
@@ -127,11 +139,25 @@ const HeatMap = (() => {
       `<div class="hmrow hmhead"><span class="hmn"></span>${head}</div>` +
       rows
         .map(
-          r =>
+          (r, k0) =>
+            (JEPP && TOPICS[r.i].chapter !== (rows[k0 - 1] ? TOPICS[rows[k0 - 1].i].chapter : 0)
+              ? chapterRow(rows, TOPICS[r.i].chapter, n)
+              : '') +
             `<div class="hmrow"><span class="hmn" title="${esc(TOPICS[r.i].name)}">${esc(TOPICS[r.i].name)}</span>${r.cells.map((c, k) => (c ? `<span class="hmc" data-hi="${r.i}" data-hk="${k}" style="background:${heatColor(c.heat)};color:${inkOn(c.heat)}">${showNum ? c.heat : ''}</span>` : `<span class="hmc empty" data-hi="${r.i}" data-hk="${k}"></span>`)).join('')}</div>`
         )
         .join('');
     box._data = { ends, rows, len };
+  }
+  function chapterRow(rows, ch, n) {
+    const own = rows.filter(r => TOPICS[r.i].chapter === ch),
+      name = `${ch} · ${JEPP_CHAPTERS.find(c => c.n === ch).name}`;
+    return `<div class="hmrow hmchap"><span class="hmn" title="${esc(name)}">${esc(name)}</span>${Array.from(
+      { length: n },
+      (_, k) => {
+        const v = chapterHeat(own.map(r => r.cells[k]));
+        return `<span class="hmc hmcc"${v == null ? '' : ` style="background:${heatColor(v)}"`}></span>`;
+      }
+    ).join('')}</div>`;
   }
   function heatNowTip(e, tile) {
     const i = +tile.dataset.hi,
@@ -176,7 +202,7 @@ const HeatMap = (() => {
     'mousemove',
     e => {
       if (!HOVER_OK.matches) return;
-      const c = e.target.closest && e.target.closest('#heatGrid .hmc');
+      const c = e.target.closest && e.target.closest('#heatGrid .hmc[data-hi]');
       const tile = !c && e.target.closest && e.target.closest('#heatNow .hnt');
       if (c) heatTip(e, c);
       else if (tile) heatNowTip(e, tile);
@@ -192,7 +218,7 @@ const HeatMap = (() => {
     'pointerdown',
     e => {
       if (e.pointerType !== 'touch') return;
-      const c = e.target.closest && e.target.closest('#heatGrid .hmc');
+      const c = e.target.closest && e.target.closest('#heatGrid .hmc[data-hi]');
       if (c) heatTip(e, c);
       else document.querySelectorAll('#heatGrid .hmc.hovon').forEach(x => x.classList.remove('hovon'));
     },

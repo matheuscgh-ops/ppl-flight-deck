@@ -7,7 +7,9 @@ const GistSync = (() => {
    Every save is pushed ~1 s later; on open / focus / back online both copies are MERGED: events and tests are united
    by id (deletions are remembered), the rest comes from the newer copy. Connecting a new device always downloads. */
   const SYNC_KEY = 'ppl-flight-deck-sync',
-    GIST_FILE = 'ppl-flight-deck.json',
+    /* one private Gist, one file per track */
+    GIST_FILES = ['ppl-flight-deck.json', 'ppl-flight-deck-jeppesen.json'],
+    GIST_FILE = GIST_FILES[JEPP ? 1 : 0],
     GH = 'https://api.github.com';
   /* the demo never syncs */
   let sync = BUILD.demo
@@ -95,6 +97,7 @@ const GistSync = (() => {
       notes: un(n.notes || [], o.notes || []),
       paces: un(n.paces || [], o.paces || []),
       exams: un(n.exams || [], o.exams || []),
+      ...(JEPP ? { qlog: un(n.qlog || [], o.qlog || []).sort((x, y) => x.at - y.at) } : {}),
       deleted: del,
       updatedAt: Math.max(a.updatedAt, b.updatedAt),
     });
@@ -184,7 +187,7 @@ const GistSync = (() => {
     let found = null;
     for (let page = 1; page <= 5 && !found; page++) {
       const list = await gh(`/gists?per_page=100&page=${page}`);
-      found = list.find(g => g.files && g.files[GIST_FILE]);
+      found = list.find(g => g.files && GIST_FILES.some(f => g.files[f]));
       if (list.length < 100) break;
     }
     if (found) {

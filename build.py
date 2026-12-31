@@ -34,16 +34,21 @@ STYLES = [
     '10-responsive-mid.css', '11-streak.css', '12-phone.css', '13-tablet.css', '14-phone-header.css', '15-volume.css',
     '16-exam-date.css', '17-forecast.css', '18-plan.css', '19-heatmap-hover-carousel.css', '20-practice-tests.css',
     '21-statistics-layout.css', '22-plans.css', '23-settings.css', '24-readiness.css', '25-focus.css', '26-phone-dash.css',
+    '27-jeppesen.css',
 ]
 
 # load order matters: config and helpers first, the boot sequence last
 SCRIPTS = [
     'js/core/module.js',   # expose(): how modules publish shared state
+    'js/core/track.js',   # Sporty's topics or the sections of the Jeppesen guide (decides TOPICS)
     'js/core/config.js',
     'i18n/translations.js',
     'js/core/util.js',
     'js/ui/modal.js',   # shared dialog wiring and tooltip placement
     '@@DATA@@',   # js/data/personal.js (your history) or demo/state.js (fictional) — see DATA
+    'js/data/jeppesen-log.js',   # personal app only (see PERSONAL_ONLY)
+    'js/data/jeppesen-questions.js',   # personal app only
+    'js/model/jeppesen.js',
     'js/core/state.js',
     'js/views/dashboard.js',
     'js/model/spaced-repetition.js',
@@ -67,6 +72,7 @@ SCRIPTS = [
     'js/views/focus.js',   # next-up bar (phones) and focus mode
     'js/views/phone-dash.js',   # phones: streak, training log and spaced-repetition cards (Strava style)
     'js/views/volume.js',
+    'js/views/questions.js',   # Questions tab and practice (Jeppesen track)
     'js/views/practice-tests.js',
     'js/views/exam-import.js',   # the import dialog (after the dialogs and practice-test views)
     'js/views/heatmap.js',
@@ -82,6 +88,8 @@ SCRIPTS = [
 ]
 
 
+# left out of the demo: your book sessions and the practice questions
+PERSONAL_ONLY = ('js/data/jeppesen-log.js', 'js/data/jeppesen-questions.js')
 DATA = {False: 'js/data/personal.js', True: 'demo/state.js'}
 
 
@@ -92,7 +100,8 @@ def read(*parts):
 
 def build_script(demo):
     header = "'use strict';\nconst BUILD=Object.freeze({demo:%s});" % ('true' if demo else 'false')
-    return '\n'.join([header] + [read(DATA[demo] if name == '@@DATA@@' else name) for name in SCRIPTS])
+    return '\n'.join([header] + [read(DATA[demo] if name == '@@DATA@@' else name)
+                                 for name in SCRIPTS if not (demo and name in PERSONAL_ONLY)])
 
 
 def build_page(demo=False, next_design=False):

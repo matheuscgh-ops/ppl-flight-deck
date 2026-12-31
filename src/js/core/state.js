@@ -6,7 +6,7 @@ const AppState = (() => {
      score; a list longer than the app's topics is not ours */
   const OLD_TOPIC_COUNT = 26;
   const padTopics = (arr, fill) =>
-    Array.isArray(arr) && arr.length >= OLD_TOPIC_COUNT && arr.length < TOPICS.length
+    !JEPP && Array.isArray(arr) && arr.length >= OLD_TOPIC_COUNT && arr.length < TOPICS.length
       ? arr.concat(TOPICS.slice(arr.length).map(fill))
       : arr;
   const ATTEMPTS = ['first', 'new', 'repeat', 'after'];
@@ -73,7 +73,15 @@ const AppState = (() => {
       }))
       .slice(-300);
   }
+  /* answers given in the Questions tab (Jeppesen track): question, right or wrong, day and time; the last 5,000 */
+  const normQlog = list =>
+    (Array.isArray(list) ? list : [])
+      .filter(r => r && typeof r.q === 'string' && /^\d+-\d+$/.test(r.q) && /^\d{4}-\d{2}-\d{2}$/.test(r.date || ''))
+      .map(r => ({ id: String(r.id || uid()).slice(0, 40), q: r.q, ok: !!r.ok, date: r.date, at: +r.at || 0 }))
+      .slice(-5000);
   function normalize(o) {
+    /* a copy of the other track is not ours (Sporty's data has no mark) */
+    if (o && typeof o === 'object' && (o.track === 'jeppesen') !== JEPP) return null;
     if (o && typeof o === 'object' && Array.isArray(o.statuses) && o.statuses.length < TOPICS.length) {
       const n = o.statuses.length;
       o = { ...o, statuses: padTopics(o.statuses, x => x.status) };
@@ -89,8 +97,9 @@ const AppState = (() => {
       return null;
     const ok = s => /^\d{4}-\d{2}-\d{2}$/.test(s || '');
     const cl = v => (v == null || v === '' || !isFinite(v) ? null : Math.max(0, Math.min(100, Math.round(+v))));
-    return {
+    const out = {
       v: 12,
+      ...(JEPP ? { track: TRACK, qlog: normQlog(o.qlog) } : {}),
       statuses: o.statuses.map((s, i) => (STATUS.includes(s) ? s : TOPICS[i].status)),
       scores:
         Array.isArray(o.scores) && o.scores.length === TOPICS.length ? o.scores.map(cl) : TOPICS.map(x => x.score),
@@ -162,7 +171,7 @@ const AppState = (() => {
         : [],
       /* practice tests imported from a file (see ExamImport): their topic results and misses, as evidence */
       exams: normExams(o.exams),
-      deadline: ok(o.deadline) ? o.deadline : '2026-11-30',
+      deadline: ok(o.deadline) ? o.deadline : '2027-03-15',
       /* error notebook: what you got wrong in a topic (topic -1 = practice test), shown again when it comes back */
       notes: (Array.isArray(o.notes) ? o.notes : [])
         .filter(
@@ -221,12 +230,14 @@ const AppState = (() => {
         o.deleted && typeof o.deleted === 'object'
           ? Object.fromEntries(
               Object.entries(o.deleted).filter(
-                ([k, d]) => typeof k === 'string' && ok(d) && Date.now() - Date.parse(d) < 60 * 864e5
+                ([k, d]) =>
+                  typeof k === 'string' && ok(d) && (/^j[pn]:/.test(k) || Date.now() - Date.parse(d) < 60 * 864e5)
               )
             )
           : {},
       updatedAt: +o.updatedAt || 0,
     };
+    return JEPP ? applyLog(out) : out;
   }
   /* the Settings values (PREF_DEF); only allowed values are kept, anything else falls back to the default */
   const PREF_OK = {
@@ -363,7 +374,7 @@ const AppState = (() => {
   if (embedded && (!local || embedded.updatedAt > local.updatedAt)) {
     state = embedded;
     loadedFromFile = !!local;
-  } else state = local || embedded || defaultState();
+  } else state = local || embedded || (JEPP ? normalize(jeppDefault()) : defaultState());
   /* demo: a demo saved before the Errors tab existed gets the example error notes too */
   if (BUILD.demo && typeof demoNotes === 'function' && !(state.notes || []).length) state.notes = demoNotes();
   try {
@@ -388,9 +399,11 @@ const AppState = (() => {
   };
   /* labels can carry live values: {G} goal %, {GN} right answers needed for it, {RV} review threshold % */
   const t = k => {
-    const v = (I18N[lang] || I18N.en)[k] ?? I18N.en[k];
+    /* the Jeppesen track has its own wording for some labels (key_jep) */
+    const L = I18N[lang] || I18N.en,
+      v = (JEPP ? (L[k + '_jep'] ?? I18N.en[k + '_jep']) : null) ?? L[k] ?? I18N.en[k];
     return typeof v === 'string'
-      ? v
+      ? (JEPP ? v.replace(/Sporty[’']s/g, 'Jeppesen') : v)
           .replace(/\{G\}/g, GOAL)
           .replace(/\{GN\}/g, GOAL_N)
           .replace(/\{RV\}/g, Math.round(pref('reviewAt') * 100))
@@ -444,6 +457,7 @@ const AppState = (() => {
         ...(state.cards || []),
         ...(state.notes || []),
         ...(state.exams || []),
+        ...(state.qlog || []),
       ].map(x => x.id)
     );
     state.deleted ??= {};

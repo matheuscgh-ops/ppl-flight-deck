@@ -1,0 +1,197 @@
+"""The Jeppesen track (core/track.js): the wall between it and the Sporty's track, the sessions transcribed from photos, the
+statistics recomputed here from the raw data, the Questions tab and its practice, sync with one Gist file per track, and
+the layout of every tab on desktop, laptop, iPad mini and iPhone in the three languages. Personal app only."""
+import functools, http.server, json, math, os, socketserver, sys, threading
+from playwright.sync_api import sync_playwright
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+class Q(http.server.SimpleHTTPRequestHandler):
+    def __init__(self, *a, **k): super().__init__(*a, directory=ROOT, **k)
+    def log_message(self, *a): pass
+srv = socketserver.ThreadingTCPServer(('127.0.0.1', 0), Q); threading.Thread(target=srv.serve_forever, daemon=True).start()
+BASE = f'http://127.0.0.1:{srv.server_address[1]}/'
+SP, JP, SY = 'ppl-flight-deck-v13', 'ppl-flight-deck-jeppesen', 'ppl-flight-deck-sync'
+results = []
+def check(n, c, d=''): results.append((n, bool(c), str(d)[:400]))
+near = lambda a, b, e=1e-6: abs(a - b) <= e
+
+def lbeta(a, b): return math.lgamma(a) + math.lgamma(b) - math.lgamma(a + b)
+def bb_tail(n, mu, sd, k):
+    v = (sd / 100) ** 2; kap = max(2, mu * (1 - mu) / v - 1); a, b = mu * kap, (1 - mu) * kap
+    return sum(math.exp(math.lgamma(n + 1) - math.lgamma(j + 1) - math.lgamma(n - j + 1) + lbeta(j + a, n - j + b) - lbeta(a, b)) for j in range(k, n + 1))
+
+with sync_playwright() as p:
+    b = getattr(p, os.environ.get('PPL_BROWSER', 'chromium')).launch()
+    errs = []
+    def page(ctx):
+        pg = ctx.new_page(); pg.on('pageerror', lambda e: errs.append(str(e))); pg.on('dialog', lambda d: errs.append('dialog') or d.dismiss()); return pg
+    ls = lambda pg, k: pg.evaluate(f"localStorage.getItem('{k}')")
+    def switch(pg, name):
+        with pg.expect_navigation(): pg.click(f'#trackBar [data-track="{name}"]')
+        pg.wait_for_timeout(350)
+
+    # ---------- the wall ----------
+    c = b.new_context(viewport={'width': 1440, 'height': 900}, accept_downloads=True); pg = page(c); ev = pg.evaluate
+    pg.goto(BASE + 'index.html'); pg.wait_for_timeout(400)
+    check("opens on Sporty's, the switch shows it, no Questions tab there", ev("TRACK") == 'sportys' and ev("TOPICS.length") == 28 and pg.is_visible('#trackBar .on[data-track=sportys]') and not pg.is_visible('.tabs [data-view=quiz]'))
+    ev("commit(()=>{state.tests.push({id:'tX',date:todayISO(),q:60,score:97});state.deadline=addDays(todayISO(),60);state.paces=[{id:'p1',topic:0,date:todayISO(),n:10,min:9,est:10,src:'tick'}];state.lang='pt'},'x')")
+    STAT = "JSON.stringify([forecast().mu,forecast().pass,blended().mu,blended().sd,srAll().map(m=>[m.i,m.R,m.S,m.mastery,m.next]),state.scores,counts(),volWeek.textContent,readiness().ok])"
+    sp_stat, sp_raw = ev(STAT), ls(pg, SP)
+    switch(pg, 'jeppesen')
+    check('switching opens 30 sections in 10 chapters', ev("TRACK") == 'jeppesen' and ev("TOPICS.length") == 30 and ev("JEPP_CHAPTERS.every(c=>TOPICS.some(x=>x.chapter===c.n))"))
+    check('it starts with no practice test, pace, plan or score from the other track', ev("[state.tests.length,state.paces.length,state.plans.length,state.scores.filter(x=>x!=null).length]") == [0, 0, 0, 2])
+    check('only the exam date and the language came along', ev("diffDays(todayISO(),state.deadline)") == 60 and ev("lang") == 'pt')
+    jp_stat = ev(STAT)
+    # wreck the Sporty's data: no Jeppesen statistic may move
+    ev(f"""(()=>{{const o=JSON.parse(localStorage.getItem('{SP}'));o.scores=o.scores.map(()=>0);o.tests=[];for(let k=0;k<50;k++)o.events.push({{id:'z'+k,date:'2026-12-0'+(1+k%9),topic:k%28,kind:'study',score:5,total:40,right:2}});localStorage.setItem('{SP}',JSON.stringify(o))}})()""")
+    pg.reload(); pg.wait_for_timeout(350)
+    check("any change in the Sporty's data leaves every Jeppesen statistic identical", ev(STAT) == jp_stat)
+    ev(f"localStorage.setItem('{SP}',{json.dumps(sp_raw)})")
+    ev("commit(()=>{state.events.push({id:'e1',date:todayISO(),topic:3,kind:'study',score:10,total:40,right:4,attempt:'first'});state.scores[3]=10;state.tests.push({id:'j1',date:todayISO(),q:60,score:20});state.statuses[3]='Not Comfortable'},'x');moveCard(5,'Doing')")
+    check('studying on the Jeppesen track changes its own numbers', ev(STAT) != jp_stat)
+    check("… and not one byte of the Sporty's data", ls(pg, SP) == sp_raw)
+    with pg.expect_download() as d: ev("document.getElementById('backup').click()")
+    jb = d.value.path(); check('the backup is marked with its track', json.load(open(jb))['track'] == 'jeppesen' and 'Jeppesen' in d.value.suggested_filename)
+    with pg.expect_download() as d: ev("document.getElementById('saveHtml').click()")
+    saved = open(d.value.path(), encoding='utf-8').read()
+    switch(pg, 'sportys')
+    check("back on Sporty's every statistic is as it was", ev(STAT) == sp_stat)
+    before = ls(pg, SP); pg.set_input_files('#file', jb); pg.wait_for_timeout(200)
+    check("a Jeppesen backup is refused on the Sporty's track (and says why)", ls(pg, SP) == before and 'outra aba' in ev("document.getElementById('toast').textContent"))
+    with pg.expect_download() as d: ev("document.getElementById('backup').click()")
+    sb = d.value.path(); check("the Sporty's backup keeps its old format", 'track' not in json.load(open(sb)) and 'qlog' not in json.load(open(sb)))
+    switch(pg, 'jeppesen'); before = ls(pg, JP); pg.set_input_files('#file', sb); pg.wait_for_timeout(200)
+    check("a Sporty's backup is refused on the Jeppesen track", ls(pg, JP) == before)
+    pg.goto(BASE + 'demo.html'); pg.wait_for_timeout(500)
+    check('the demo has no track switch, even in a browser left on Jeppesen, and no book data', ev("TRACK") == 'sportys' and not pg.is_visible('#trackBar') and 'JEPP_LOG = [' not in open(os.path.join(ROOT, 'demo.html'), encoding='utf-8').read())
+    c.close()
+    path = os.path.join(ROOT, 'tests', '_saved_jepp.html'); open(path, 'w', encoding='utf-8').write(saved)
+    try:
+        c = b.new_context(); pg = page(c); pg.goto('file://' + path); pg.wait_for_timeout(400)
+        check('a file made with Save HTML opens on its own track, with its data', pg.evaluate("[TRACK,state.scores[3]]") == ['jeppesen', 10]); c.close()
+    finally: os.remove(path)
+
+    # ---------- the transcribed sessions, and the statistics recomputed from the raw data ----------
+    c = b.new_context(viewport={'width': 1440, 'height': 900}); pg = page(c); ev = pg.evaluate
+    pg.goto(BASE + 'index.html'); ev("localStorage.setItem('ppl-flight-deck-track','jeppesen')"); pg.reload(); pg.wait_for_timeout(400)
+    D = ev("({log:JEPP_LOG,bank:JEPP_QUESTIONS.map(q=>({id:q.id,s:q.section,n:q.options.length,u:new Set(q.options).size,r:q.read})),top:TOPICS.map(x=>({code:x.code,q:x.q,known:x.known,pages:x.pages,at:x.at,ch:x.chapter})),ev:state.events,sc:state.scores,today:todayISO(),dl:state.deadline})")
+    T = D['top']; ix = {x['code']: i for i, x in enumerate(T)}
+    check('the 30 sections cover 600 pages of the theory book', sum(x['pages'] for x in T) == 600)
+    check('every known count matches the questions in the bank, numbered with no gap', all(len([q for q in D['bank'] if q['s'] == x['code']]) == x['known'] for x in T if x['known']) and [int(q['id'].split('-')[1]) for q in D['bank']] == list(range(1, len(D['bank']) + 1)))
+    check('every question has 3 different options and a page inside its section', all(q['n'] == q['u'] == 3 and T[ix[q['s']]]['at'] <= q['r'][0] < T[ix[q['s']]]['at'] + T[ix[q['s']]]['pages'] for q in D['bank']), [q for q in D['bank'] if not (q['n'] == q['u'] == 3 and T[ix[q['s']]]['at'] <= q['r'][0] < T[ix[q['s']]]['at'] + T[ix[q['s']]]['pages'])])
+    ok = True; right = total = 0
+    for s in D['log']:
+        a, z = [int(x.split('-')[1]) for x in s['asked'].split('/')]; n = z - a + 1; r = n - len(s['missed']); right += r; total += n
+        e = [x for x in D['ev'] if x['id'] == s['id']]
+        ok &= len(e) == 1 and (e[0]['right'], e[0]['total'], e[0]['score'], e[0]['topic'], e[0]['date']) == (r, n, round(100 * r / n), ix[s['section']], s['date'])
+    check('each sheet is one scored session with its own count', ok, D['ev'])
+    done = {s['section'] for s in D['log']}; pages = sum(T[ix[k]]['pages'] for k in done)
+    check('dashboard: sections done and % of the pages', ev("$('#total').textContent") == f"{len(done)} of 30 sections · {round(100 * pages / 600)}% of the pages", ev("$('#total').textContent"))
+    check('dashboard: the questions of the week are the ones answered (not the size of the section)', ev("volPanel && $('#volWeek').textContent") == str(sum(e['total'] for e in D['ev'] if ev(f"diffDays('{e['date']}',todayISO())") < 7)))
+    # independent model: mastery of each section after one session, recall, chance, forecast
+    one = {e['topic']: e for e in D['ev']}
+    if len(one) == len(D['ev']):   # one session per section so far
+        num = sum(e['total'] * e['score'] / 100 for e in one.values()); den = sum(e['total'] for e in one.values())
+        pbar = (num + 15) / (den + 30); Q = sum(x['q'] for x in T); mu = 0
+        for i, x in enumerate(T):
+            m, R = pbar, 1
+            if i in one:
+                e = one[i]; m = (e['total'] * e['score'] / 100 + 4 * pbar) / (e['total'] + 4)
+                S = 2 if e['score'] >= 85 else 1.5 if e['score'] >= 70 else 1
+                R = 1 / (1 + ev(f"diffDays('{e['date']}',todayISO())") / (9 * S))
+            mu += x['q'] / Q * (m * R + (1 - R) / 3)
+        f = ev("(()=>{const f=forecast();return [f.mu,f.pass,f.goal,f.sd]})()")
+        check('expected score = Σ share × chance, recomputed here', near(f[0], mu), (f[0], mu))
+        check('chance to pass and to reach the goal = beta-binomial, recomputed here', near(f[1], bb_tail(60, mu, 6, 42), 1e-5) and near(f[2], bb_tail(60, mu, 6, 51), 1e-5), (f, bb_tail(60, mu, 6, 42)))
+        check('with no practice test the overall forecast is the model alone', near(ev("blended().mu"), mu) and ev("blended().n") == 0)
+    check('shares add up to 100%, by section and by chapter', near(ev("TOPICS.reduce((a,_,i)=>a+examShare(i).share,0)"), 1) and near(ev("ACS_AREAS.reduce((a,x)=>a+x.share,0)"), 100))
+    ev("goView('sr')"); pg.wait_for_timeout(200)
+    check('the same expected score on Statistics, the mini card and the model', ev("Math.round(blended().mu*100)+'%'") == ev("$('#fcMiniVal').textContent") and str(ev("Math.round(blended().mu*100)+'%'")) in ev("$('#fcOverall').textContent"))
+    check('heat map: a row per chapter and its value is the mean of its sections', ev("document.querySelectorAll('#heatNow .hchap').length") == 10 and ev("""JEPP_CHAPTERS.every((c,k)=>{const h=TOPICS.map((x,i)=>x.chapter===c.n?heatAt(i,todayISO()):null).filter(Boolean).map(x=>x.heat);
+        return document.querySelectorAll('#heatNow .hchd b')[k].textContent===(h.length?String(Math.round(h.reduce((a,b)=>a+b,0)/h.length)):'—')})"""))
+    ev("openHeat()"); pg.wait_for_timeout(150); check('heat history: 30 sections under 10 chapter rows', ev("[document.querySelectorAll('#heatGrid .hmrow:not(.hmhead):not(.hmchap)').length,document.querySelectorAll('#heatGrid .hmchap').length]") == [30, 10]); ev("closeHeat()")
+    nxt = ev("buildPlan(planDay().energy).items.find(x=>x.kind==='topic').i") if ev("Array.isArray(buildPlan(planDay().energy).items)") else ev("topicCands(todayISO(),{minutesFor:()=>({answer:1,review:1})}).sort((a,b)=>b.value/b.per-a.value/a.per).find(x=>x.reason==='new').i")
+    started = {T[ix[k]]['ch'] for k in done}; openCh = any(x['ch'] in started and x['code'] not in done for x in T)
+    check('the plan finishes the chapter in progress before a new one', not openCh or T[nxt]['ch'] in started, T[nxt])
+
+    # ---------- a session you delete stays deleted; the log never overrides what you did since ----------
+    first = D['log'][0]
+    ev(f"commit(()=>{{state.events=state.events.filter(e=>e.id!=='{first['id']}');state.statuses[{ix[D['log'][1]['section']]}]='To review'}},'x')"); pg.reload(); pg.wait_for_timeout(350)
+    check('a deleted sheet does not come back, a moved card stays where you put it', not ev(f"state.events.some(e=>e.id==='{first['id']}')") and ev(f"state.statuses[{ix[D['log'][1]['section']]}]") == 'To review')
+
+    # ---------- the Questions tab and the practice ----------
+    ev("goView('quiz')"); pg.wait_for_timeout(150)
+    miss = ev("JEPP_QUESTIONS.filter(q=>questionState(q.id).st==='miss').map(q=>q.id)")
+    check('misses listed with where to read', ev("document.querySelectorAll('#qzHard .qzrow').length") == len(miss) and ev("[...document.querySelectorAll('#qzHard small')].every(x=>/p\\. \\d+/.test(x.textContent))"))
+    ev0 = ev("state.events.length"); sc0 = ev("state.scores.join()")
+    pg.click('#qzMiss')
+    for k in range(len(miss)):
+        pg.click(f'#quizBody [data-o="{0 if k else 1}"]'); pg.wait_for_timeout(30); pg.click('#quizNext'); pg.wait_for_timeout(30)
+    check('the summary counts the right answers and lists the miss', ev("$('#quizTitle').textContent") == f'{len(miss) - 1} of {len(miss)} right' and ev("document.querySelectorAll('.quizmiss').length") == 1)
+    pg.click('#quizNext'); pg.wait_for_timeout(100)
+    check('right now → fixed; wrong again → still to fix, counted twice', ev(f"{json.dumps(miss)}.map(q=>questionState(q).st).filter(x=>x==='fixed').length") == len(miss) - 1 and ev("Math.max(...JEPP_QUESTIONS.map(q=>questionState(q.id).wrong))") == 2)
+    check('a short practice is not a session, and the card keeps its score', ev("state.events.length") == ev0 and ev("state.scores.join()") == sc0)
+    pg.click('[data-psec="6B"]')
+    for k in range(9): pg.click('#quizBody [data-o="0"]'); pg.wait_for_timeout(15); pg.click('#quizNext'); pg.wait_for_timeout(15)
+    pg.keyboard.press('Escape'); pg.wait_for_timeout(100)
+    last = ev("state.events.at(-1)"); check('8 or more answers in a section are a review with the weight of a repeat (closing half way keeps them)', ev("state.events.length") == ev0 + 1 and (last['right'], last['total'], last['attempt'], last['kind']) == (9, 9, 'repeat', 'review') and ev("state.scores.join()") == sc0, last)
+    pg.reload(); pg.wait_for_timeout(300); check('the answers are saved', ev("state.qlog.length") == len(miss) + 9)
+    c.close()
+
+    # ---------- sync: one private Gist, a file per track ----------
+    gist = {'files': {}, 'patches': []}
+    def gh(r):
+        u, m = r.request.url, r.request.method; H = {'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': '*', 'Access-Control-Allow-Methods': '*'}
+        if m == 'OPTIONS': return r.fulfill(status=204, headers=H)
+        if u.endswith('/user'): return r.fulfill(status=200, body='{"login":"me"}', headers=H)
+        if m in ('PATCH', 'POST'):
+            f = json.loads(r.request.post_data)['files']; gist['patches'].append(list(f)); gist['files'].update({k: v['content'] for k, v in f.items()})
+        body = {'id': 'g1', 'files': {k: {'content': v} for k, v in gist['files'].items()}}
+        r.fulfill(status=200, body=json.dumps([body] if 'per_page' in u else body), headers=H)
+    c = b.new_context(viewport={'width': 1440, 'height': 900}); c.route('https://api.github.com/**', gh); pg = page(c); ev = pg.evaluate
+    pg.goto(BASE + 'index.html'); pg.wait_for_timeout(300); ev("syncConnect('ghp_T')"); pg.wait_for_timeout(300)
+    A, J = 'ppl-flight-deck.json', 'ppl-flight-deck-jeppesen.json'; sp_cloud = gist['files'][A]
+    switch(pg, 'jeppesen'); pg.wait_for_timeout(600)
+    check('the Jeppesen track syncs to its own file in the same Gist', J in gist['files'] and json.loads(gist['files'][J])['track'] == 'jeppesen')
+    ev("moveCard(4,'Doing')"); pg.wait_for_timeout(1500)
+    check("its pushes never write the Sporty's file", gist['files'][A] == sp_cloud and all(len(x) == 1 for x in gist['patches']))
+    check('the token never goes to the Gist', 'ghp_T' not in json.dumps(gist['files']))
+    c2 = b.new_context(viewport={'width': 1440, 'height': 900}); c2.route('https://api.github.com/**', gh); p2 = page(c2)
+    p2.goto(BASE + 'index.html'); p2.evaluate(f"localStorage.setItem('ppl-flight-deck-track','jeppesen');localStorage.setItem('{SY}',JSON.stringify({{token:'ghp_T',gistId:'g1',login:'me'}}))"); p2.reload(); p2.wait_for_timeout(700)
+    check('a second device gets the cards, with each sheet once', p2.evaluate("state.statuses[4]") == 'Doing' and p2.evaluate("new Set(state.events.map(e=>e.id)).size===state.events.length") and p2.evaluate(f"state.events.filter(e=>e.id.startsWith('jp:')).length") == len(D['log']))
+    c.close(); c2.close()
+
+    # ---------- an exam date in the past ----------
+    c = b.new_context(viewport={'width': 1440, 'height': 900}); pg = page(c); ev = pg.evaluate
+    for tr in ('sportys', 'jeppesen'):
+        pg.goto(BASE + 'index.html'); ev(f"localStorage.setItem('ppl-flight-deck-track','{tr}')"); pg.reload(); pg.wait_for_timeout(300)
+        ev("commit(()=>state.deadline=addDays(todayISO(),-30),'x');goView('sr')"); pg.wait_for_timeout(250)
+        check(f'{tr}: exam date passed → no exam line on the charts, nothing drawn left of the axis', ev("document.querySelectorAll('#viewSR .cexam').length") == 0 and ev("[...document.querySelectorAll('#fcChart line,#fcChart circle')].every(l=>+(l.getAttribute('x1')??l.getAttribute('cx'))>=35)"))
+    a = ev("(()=>{state.tests=[5,4,3,2,1].map(k=>({id:'t'+k,date:addDays(todayISO(),-k*6),q:60,score:60+k*5}));state.settings.halfLife=7;const x=forecastRecord().mae;state.settings.halfLife=21;return [x,forecastRecord().mae]})()")
+    check('the forecast track record follows the half-life setting', a[0] != a[1], a); c.close()
+
+    # ---------- layout ----------
+    UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 26_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1'
+    DEV = [('desktop', dict(viewport={'width': 2000, 'height': 1190})), ('laptop', dict(viewport={'width': 1440, 'height': 900})), ('small laptop', dict(viewport={'width': 1300, 'height': 800})),
+           ('iPad mini', dict(viewport={'width': 744, 'height': 1133}, is_mobile=True, has_touch=True, user_agent=UA)), ('phone', dict(viewport={'width': 402, 'height': 874}, is_mobile=True, has_touch=True, user_agent=UA))]
+    BAD = """()=>{const out=[];if(document.documentElement.scrollWidth>innerWidth+1)out.push('page wider than the screen by '+(document.documentElement.scrollWidth-innerWidth));
+      const vis=e=>e.offsetParent&&getComputedStyle(e).visibility!=='hidden';
+      document.querySelectorAll('.view:not([hidden]) button, header button, #trackBar button').forEach(e=>{if(vis(e)&&e.textContent.trim()&&e.scrollWidth>e.clientWidth+2&&getComputedStyle(e).overflow==='visible')out.push('text leaves the button: '+e.textContent.slice(0,40))});
+      const seen=[...document.querySelectorAll('.view:not([hidden]) > .panel, .view:not([hidden]) > div > .panel')].filter(vis).map(e=>[e,e.getBoundingClientRect()]);
+      seen.forEach(([a,r],k)=>seen.slice(k+1).forEach(([z,s])=>{if(!a.contains(z)&&!z.contains(a)&&Math.min(r.right,s.right)-Math.max(r.left,s.left)>3&&Math.min(r.bottom,s.bottom)-Math.max(r.top,s.top)>3)out.push('panels overlap: '+(a.id||a.className)+' / '+(z.id||z.className))}));
+      const b=document.querySelector('#viewDash:not([hidden]) .board');if(b){const r=b.getBoundingClientRect();document.querySelectorAll('.lane').forEach(l=>{if(l.getBoundingClientRect().bottom>r.bottom+2)out.push('a list leaves the board')})}
+      if(/undefined|NaN|\\{[a-zA-Z]+\\}/.test(document.body.innerText))out.push('raw text: '+(document.body.innerText.match(/.{0,20}(undefined|NaN|\\{[a-zA-Z]+\\}).{0,20}/)||[''])[0]);
+      return out}"""
+    for name, o in DEV:
+        c = b.new_context(**o); pg = page(c); pg.goto(BASE + 'index.html'); pg.evaluate("localStorage.setItem('ppl-flight-deck-track','jeppesen')"); pg.reload(); pg.wait_for_timeout(300); bad = []
+        for lg in ('en', 'pt', 'ja'):
+            pg.evaluate(f"document.querySelector('.flag[data-lang={lg}]').click()")
+            for v in ('dash', 'plan', 'errors', 'quiz', 'tests', 'sr'):
+                pg.evaluate(f"goView('{v}')"); pg.wait_for_timeout(120); bad += [f'{lg} {v}: {x}' for x in pg.evaluate(BAD)]
+        check(f'{name}: every tab in 3 languages, nothing overflows, overlaps or shows raw text', not bad, bad); c.close()
+    check('no JavaScript error or browser pop-up anywhere', not errs, errs)
+    b.close()
+ok = sum(r[1] for r in results)
+for n, g, d in results: print(('PASS ' if g else 'FAIL ') + n + ('' if g else f'\n      → {d}'))
+print(f'\n{ok}/{len(results)} Jeppesen tests passed\n')
+sys.exit(0 if ok == len(results) else 1)

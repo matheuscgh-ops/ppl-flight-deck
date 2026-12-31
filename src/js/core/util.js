@@ -35,7 +35,8 @@ const Util = (() => {
   const esc = s =>
     String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
   const uid = () => Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-4);
-  const TOTAL = TOPICS.reduce((a, b) => a + b.q, 0);
+  /* what the progress bar adds up to: questions, or pages of the theory book on the Jeppesen track */
+  const TOTAL = JEPP ? TOPICS.reduce((a, b) => a + b.pages, 0) : TOPICS.reduce((a, b) => a + b.q, 0);
   /* FLIP: run mutate() (which moves elements in the page), then slide each of els from where it was to where it is
      now, so cards glide aside to open a gap instead of jumping (the Trello feel). Skipped with reduced motion. */
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');

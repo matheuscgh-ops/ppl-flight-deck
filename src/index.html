@@ -12,7 +12,7 @@
 <main class="app">
   <header class="top">
     <div>
-      <div class="brandrow"><div class="brand">PPL <span>/</span> PROGRESS</div><nav class="tabs" role="tablist"><button type="button" role="tab" data-view="dash" data-t="tabDash"></button><button type="button" role="tab" data-view="plan" data-t="tabPlan"></button><button type="button" role="tab" data-view="errors" data-t="tabErrors"></button><button type="button" role="tab" data-view="tests" data-t="tabTests"></button><button type="button" role="tab" data-view="sr" data-t="tabSR"></button></nav></div>
+      <div class="brandrow"><div class="brand">PPL <span>/</span> PROGRESS</div><nav class="tabs" role="tablist"><button type="button" role="tab" data-view="dash" data-t="tabDash"></button><button type="button" role="tab" data-view="plan" data-t="tabPlan"></button><button type="button" role="tab" data-view="errors" data-t="tabErrors"></button><button type="button" role="tab" data-view="quiz" data-t="tabQuiz" hidden></button><button type="button" role="tab" data-view="tests" data-t="tabTests"></button><button type="button" role="tab" data-view="sr" data-t="tabSR"></button></nav></div>
       <div class="subtitle"><span data-t="sub"></span></div>
     </div>
     <div class="tools">
@@ -31,12 +31,15 @@
     </div>
   </header>
 
+  <div class="trackbar" id="trackBar" role="group" data-tt="trackTitle" hidden><button type="button" data-track="sportys">Sporty’s</button><button type="button" data-track="jeppesen">Jeppesen</button></div>
+
   <div class="view" id="viewDash">
   <div class="toprow">
   <section class="panel progress">
     <div class="phead"><h2 class="section" data-t="progress"></h2><div class="ptotal" id="total"></div></div>
     <div class="track" id="track"></div>
     <div class="legend" id="legend"></div>
+    <div class="chapstrip" id="chapStrip" hidden></div>
   </section>
       <div class="panel countdown">
         <div class="label" data-t="exam"></div>
@@ -142,6 +145,18 @@
       <div id="pwPlansBox" hidden><div id="pwList"></div></div>
     </section>
   </div>
+  <div class="view" id="viewQuiz" hidden>
+    <section class="panel qzhero">
+      <div class="qzhead"><div><h2 class="section" data-t="qzTitle"></h2><div class="muted" data-t="qzSub"></div></div>
+      <div class="qzacts"><button type="button" id="qzAll" data-t="qzAll"></button><button type="button" class="primary" id="qzMiss"></button></div></div>
+      <div class="fckpis" id="qzKpis"></div>
+    </section>
+    <div class="qzduo">
+    <section class="panel qzhero"><h3 class="fch3" data-t="qzHard"></h3><div id="qzHard"></div></section>
+    <section class="panel qzhero"><h3 class="fch3" data-t="qzSheets"></h3><div id="qzSheets"></div></section>
+    </div>
+    <section class="panel qzhero"><h3 class="fch3" data-t="qzMap"></h3><div class="qzlegend" id="qzLegend"></div><div id="qzChapters"></div><p class="muted" data-t="qzPractice"></p></section>
+  </div>
   <div class="view" id="viewErrors" hidden>
     <section class="panel errpage">
       <div class="errhead">
@@ -238,6 +253,13 @@
     </div>
     <div class="mbtns"><button class="primary" id="mSave" data-t="record"></button><button id="mCancel" data-t="cancel"></button></div>
     <div class="hist"><div class="histhead"><span class="flabel" data-t="history"></span><button type="button" class="linkbtn" id="mNotes"></button></div><div id="mHist"></div></div>
+  </div>
+</div>
+<div class="modalbg" id="quizbg" hidden>
+  <div class="modal quizmodal" role="dialog" aria-modal="true" aria-labelledby="quizTitle">
+    <div class="mhead"><div><h3 id="quizTitle"></h3><div class="muted" id="quizSub"></div></div><button class="x" id="quizClose" aria-label="Close">×</button></div>
+    <div id="quizBody"></div>
+    <div class="mbtns"><button type="button" class="primary" id="quizNext"></button></div>
   </div>
 </div>
 <div class="modalbg" id="impbg" hidden>

@@ -28,7 +28,7 @@ const PhoneDash = (() => {
   function qByDay() {
     const by = {};
     state.events.forEach(e => {
-      if ((e.kind === 'study' || e.kind === 'review') && !e.partial) by[e.date] = (by[e.date] || 0) + TOPICS[e.topic].q;
+      if ((e.kind === 'study' || e.kind === 'review') && !e.partial) by[e.date] = (by[e.date] || 0) + askedOf(e);
     });
     (state.tests || []).forEach(x => (by[x.date] = (by[x.date] || 0) + (x.q || 60)));
     state.events.forEach(e => {
@@ -42,7 +42,7 @@ const PhoneDash = (() => {
       s = streakInfo();
     $('#streakWeeks').textContent = wk;
     $('#streakWeeksLbl').textContent = t(wk === 1 ? 'streakWeek' : 'streakWeeks');
-    $('#streakDays').textContent = t('streakDaysLbl').replace('{n}', s.n);
+    $('#streakDays').textContent = t(s.n === 1 ? 'streakDay1' : 'streakDaysLbl').replace('{n}', s.n);
     $('#streakCard').classList.toggle('cold', !wk);
     /* training log: two rows of 7 dots */
     const by = qByDay(),

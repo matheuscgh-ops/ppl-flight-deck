@@ -17,7 +17,7 @@ const VolumeView = (() => {
       by[k] = (by[k] || 0) + q;
     };
     state.events.forEach(e => {
-      if ((e.kind === 'study' || e.kind === 'review') && !e.partial) add(e.date, TOPICS[e.topic].q);
+      if ((e.kind === 'study' || e.kind === 'review') && !e.partial) add(e.date, askedOf(e));
     });
     (state.tests || []).forEach(x => {
       if (x.score != null) add(x.date, TEST_Q);
@@ -102,7 +102,7 @@ const VolumeView = (() => {
   function dailyVolume() {
     const by = {};
     state.events.forEach(e => {
-      if ((e.kind === 'study' || e.kind === 'review') && !e.partial) by[e.date] = (by[e.date] || 0) + TOPICS[e.topic].q;
+      if ((e.kind === 'study' || e.kind === 'review') && !e.partial) by[e.date] = (by[e.date] || 0) + askedOf(e);
     });
     (state.tests || []).forEach(x => {
       if (x.score != null) by[x.date] = (by[x.date] || 0) + TEST_Q;

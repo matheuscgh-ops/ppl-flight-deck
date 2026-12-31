@@ -115,11 +115,16 @@ const Charts = (() => {
     const b = e.target.closest('[data-srr] button');
     if (b) setSrRange(b.dataset.sr);
   });
+  /* days from o to the exam; null once it has passed (no exam line, no "recall on exam day") */
+  const examX = (o, tN) => {
+    const x = diffDays(o, state.deadline);
+    return x >= tN ? x : null;
+  };
   function topicChart(m, w, h, range) {
     const o = m.reps[0].date,
       tN = diffDays(o, todayISO()),
       x1 = tN + 14,
-      ex = diffDays(o, state.deadline);
+      ex = examX(o, tN);
     const actual = [],
       proj = [],
       ghosts = [],
@@ -141,7 +146,7 @@ const Charts = (() => {
         }
         ghosts.push({ cls: 's-ghost', pts: gs });
       }
-      if (ex > t0) exam.push([t0, recall(ex - t0, r.S)]);
+      if (ex != null && ex > t0) exam.push([t0, recall(ex - t0, r.S)]);
     });
     if (exam.length && ex > tN) exam.push([tN, exam[exam.length - 1][1]]);
     const ticks = m.reps.map(r => {
@@ -167,7 +172,7 @@ const Charts = (() => {
     if (o < minO) o = minO;
     const tN = diffDays(o, today),
       x1 = tN + 14,
-      ex = diffDays(o, state.deadline);
+      ex = examX(o, tN);
     const tp = live.map(m => ({ q: TOPICS[m.i].q, r: m.reps.map(r => ({ x: diffDays(o, r.date), S: r.S })) }));
     const at = (fn, x) => {
       let a = 0,
@@ -193,7 +198,7 @@ const Charts = (() => {
       if (v == null) continue;
       if (x <= tN) act.push([x, v]);
       if (x >= tN) proj.push([x, v]);
-      if (ex > x && x <= tN && x % 1 === 0) exam.push([x, at(r => recall(ex - r.x, r.S), x)]);
+      if (ex != null && ex > x && x <= tN && x % 1 === 0) exam.push([x, at(r => recall(ex - r.x, r.S), x)]);
     }
     const df = new Intl.DateTimeFormat(LOCALE[lang], { month: 'short', day: 'numeric' }),
       ticks = [];

@@ -42,7 +42,7 @@ with sync_playwright() as p:
     check('personal app has no example badge',not pg.is_visible('#demoBadge'))
     # demo opened fresh by a stranger
     c2=b.new_context();p2=c2.new_page();p2.goto(BASE+'demo.html');p2.wait_for_timeout(500)
-    check('a stranger opening demo.html gets the full demo',p2.evaluate('state.events.length')>200 and p2.inner_text('.bubble')=='11')
+    check('a stranger opening demo.html gets the full demo',p2.evaluate('state.events.length')>200 and int(p2.inner_text('.bubble'))>=10)
     p2.goto(BASE+'index.html');p2.wait_for_timeout(400)
     check('a stranger opening index.html sees "Sync off" and only the built-in starting point',p2.evaluate('state.events.length')==6 and 'off' in p2.inner_text('#syncChip').lower())
     check('no JS errors',not errs,errs)

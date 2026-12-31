@@ -35,7 +35,7 @@ const PersonalData = (() => {
         ...e,
       })),
       tests: REAL_TESTS.map(x => ({ id: uid(), ...x })),
-      deadline: '2026-11-30',
+      deadline: '2027-03-15',
       lang: 'en',
       updatedAt: 0,
     };

@@ -22,7 +22,7 @@ const QuickLogPalette = (() => {
     $('#palList').innerHTML = palItems
       .map(
         (i, k) =>
-          `<div class="pitem${k === palSel ? ' on' : ''}" data-k="${k}" role="option"><span class="dot" style="background:${COLORS[STATUS.indexOf(state.statuses[i])]}"></span><span class="n">${esc(TOPICS[i].name)}</span><small>${esc(label(state.statuses[i]))} · ${tf('qn', TOPICS[i].q)}</small></div>`
+          `<div class="pitem${k === palSel ? ' on' : ''}" data-k="${k}" role="option"><span class="dot" style="background:${COLORS[STATUS.indexOf(state.statuses[i])]}"></span><span class="n">${esc(TOPICS[i].name)}</span><small>${esc([label(state.statuses[i]), sizeLabel(i)].filter(Boolean).join(' · '))}</small></div>`
       )
       .join('');
   }

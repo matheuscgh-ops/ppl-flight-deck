@@ -1819,9 +1819,18 @@ const Translations = (() => {
   Object.assign(I18N.pt, { reflectMisses: '{n} erros esperados' });
   Object.assign(I18N.ja, { reflectMisses: '予想される間違い {n} 問' });
   /* flight plan page (header button, personal app only) */
-  Object.assign(I18N.en, { flightPlanShort: 'Flight plan', flightPlanTitle: 'Open the flight plan (study and training calendar)' });
-  Object.assign(I18N.pt, { flightPlanShort: 'Plano de voo', flightPlanTitle: 'Abrir o plano de voo (calendário de estudo e treinos)' });
-  Object.assign(I18N.ja, { flightPlanShort: '飛行計画', flightPlanTitle: '飛行計画を開く（学習とトレーニングのカレンダー）' });
+  Object.assign(I18N.en, {
+    flightPlanShort: 'Flight plan',
+    flightPlanTitle: 'Open the flight plan (study and training calendar)',
+  });
+  Object.assign(I18N.pt, {
+    flightPlanShort: 'Plano de voo',
+    flightPlanTitle: 'Abrir o plano de voo (calendário de estudo e treinos)',
+  });
+  Object.assign(I18N.ja, {
+    flightPlanShort: '飛行計画',
+    flightPlanTitle: '飛行計画を開く（学習とトレーニングのカレンダー）',
+  });
   /* user guide (header button and tour) */
   Object.assign(I18N.en, { docsShort: 'Docs', docsTitle: 'Open the user guide (new tab)' });
   Object.assign(I18N.pt, { docsShort: 'Documentação', docsTitle: 'Abrir a documentação (nova aba)' });
@@ -2416,6 +2425,165 @@ const Translations = (() => {
       '<p>FSRS／SM-2を参考にした簡易モデルです。4つを区別します：<b>観測した結果</b>（正解数／問題数）、推定<b>習熟度</b>、その<b>信頼度</b>、今日の推定<b>保持率</b> — 記憶の測定ではなくモデルです。カードの移動はセッションに数えません。</p><pre>根拠:     各結果 p と問題数 n（%のみ：不明 → 15として扱う）\n          初回 ×1 · 同じ問題の繰り返し ×0.3 · 答えを見た後 ×0\n習熟度:   最初の結果 (n·p + 4·p̄) / (n + 4)、p̄ = 全体の水準；以降は日ごとの結果の\n          減衰付き傾向（ホルト：α 0.85 × 問題数、β 0.5、φ 0.8）\n信頼度:   実効問題数：低 &lt; 10 · 中 &lt; 30 · 高 ≥ 30\n\nt日後の保持率:   R(t) = 1 / (1 + t / (9·S))\n初回の復習:      S = 1日（70%未満）· 1.5（70–84%）· 2（85%以上）\n2回目以降（その日の最初の取り組み、その時点の保持率R）:\n  p ≥ 70%   →  目標 S × (1 + 1.2 × p/100 × (1.5 − R))\n  60–69%    →  目標 S              （弱い結果で間隔は延びない）\n  p &lt; 60%   →  目標 max(1, 0.4 × S)\n  Sは min(1, n/15) × 取り組みの重み の割合で目標へ動く\n8問未満（トピック全体がそれより少なければ全体）は根拠であって復習ではない。\n\n次の復習 = Rが{RV}%まで下がる時点（設定）：最終復習 + 9·S·(1/r − 1)日、\n           試験までの日数の30%以内\nリストの順序 = 今落としそうな試験問題：60 × 比重 × (1 − p)、期限なら × 1.2</pre><p>少し忘れかけた頃に復習すると、すぐに復習するよりSが大きく伸びます（間隔効果）。白い線は、復習をやめた場合の試験当日の保持率です。</p>',
     fcFormula:
       'p(トピック) = 習熟度 × 保持率 + 1/3 × (1 − 保持率)      （結果なし → 全体の水準）\n比重 = ACSエリアの公式比率をエリア内で問題バンクの大きさで分割\nトピックのないエリア（VIII、XII：9%）→ 他の平均\n予想正答率 μ = Σ 比重 × p + 9% × 平均\n正解数 X ~ ベータ二項分布(60, μ, ± モデル誤差)\n合格確率 = P(X ≥ 42) · {G}%以上 = P(X ≥ {GN})\n失点（トピック）= 60 × 比重 × (1 − p)',
+  });
+  /* the Jeppesen track (core/track.js). A label ending in _jep replaces the one without it on that track. */
+  Object.assign(I18N.en, {
+    trackTitle: 'Study by: Sporty’s topics or Jeppesen book sections (each keeps its own data)',
+    trackOther: 'This backup belongs to the other study tab: switch to it and import again',
+    tabQuiz: 'Questions',
+    progress_jep: 'Book progress',
+    secDone: '{n} of {t} sections · {p}% of the pages',
+    pagesN: '{n} pages',
+    qzTitle: 'Question bank',
+    qzSub: 'Everything you answered in the test guide, plus what you practice here',
+    qzAll: 'Practice all',
+    qzMissN: 'Practice my misses ({n})',
+    qzDone: 'questions done',
+    qzRight: 'right the first time',
+    qzOpen: 'to fix',
+    qzFixed: 'fixed',
+    qzCovered: 'sections covered',
+    qzHard: 'Where you go wrong',
+    qzHardNone: 'No misses recorded.',
+    qzWrongN: 'wrong {w} of {n}',
+    qzRead: 'Read: theory PDF p. {p}, “{h}”',
+    qzMap: 'By chapter and section',
+    qzNoQ: 'not done yet',
+    qzSheets: 'Sheets recorded',
+    qzL_ok: 'right',
+    qzL_miss: 'wrong last time',
+    qzL_fixed: 'wrong before, right now',
+    qzL_new: 'not answered',
+    qzPractice: 'Practice: questions in our own words, one for each question of the guide',
+    qzNext: 'Next',
+    qzFinish: 'Finish',
+    qzYes: 'Right.',
+    qzNo: 'Not this one. Right answer: {a}',
+    qzSum: '{r} of {n} right',
+    qzPicSec: 'Practice this section',
+    qzLogged: 'Practice saved',
+    qzCloseBtn: 'Close',
+    why_share_jep: '{s}% of the guide’s questions ({a})',
+    why_shareEst_jep: '≈{s}% of the guide’s questions ({a}, estimated)',
+    bankSub_jep:
+      'From your section scores and memory only · 60 questions weighted by the size of each section in the guide (estimated)',
+    volNote_jep: 'Counts the questions you answered in each session (practice tests count 60).',
+    fcFormula_jep:
+      "p(section) = mastery × recall + 1/3 × (1 − recall)      (no result yet → your overall level)\nshare(section) = its part of the guide's questions (real count when known, else estimated from its pages)\nexpected score μ = Σ share × p\nright answers X ~ BetaBinomial(60, μ, ± model error)\nchance to pass = P(X ≥ 42)   ·   chance of {G}% = P(X ≥ {GN})\nLost questions (section) = 60 × share × (1 − p)",
+  });
+  Object.assign(I18N.pt, {
+    trackTitle: 'Estudar por: tópicos do Sporty’s ou seções do livro da Jeppesen (cada um guarda seus próprios dados)',
+    trackOther: 'Este backup é da outra aba de estudo: troque de aba e importe de novo',
+    tabQuiz: 'Questões',
+    progress_jep: 'Progresso no livro',
+    secDone: '{n} de {t} seções · {p}% das páginas',
+    pagesN: '{n} págs.',
+    qzTitle: 'Banco de questões',
+    qzSub: 'Tudo o que você respondeu no livro de questões, mais o que praticar aqui',
+    qzAll: 'Praticar todas',
+    qzMissN: 'Praticar meus erros ({n})',
+    qzDone: 'questões feitas',
+    qzRight: 'certas de primeira',
+    qzOpen: 'para corrigir',
+    qzFixed: 'corrigidas',
+    qzCovered: 'seções cobertas',
+    qzHard: 'Onde você está errando',
+    qzHardNone: 'Nenhum erro registrado.',
+    qzWrongN: 'errou {w} de {n}',
+    qzRead: 'Leia: PDF da teoria, p. {p}, “{h}”',
+    qzMap: 'Por capítulo e seção',
+    qzNoQ: 'ainda não feita',
+    qzSheets: 'Folhas registradas',
+    qzL_ok: 'certa',
+    qzL_miss: 'errou na última vez',
+    qzL_fixed: 'errou antes, acertou agora',
+    qzL_new: 'não respondida',
+    qzPractice: 'Prática: questões com nossas palavras, uma para cada questão do livro',
+    qzNext: 'Próxima',
+    qzFinish: 'Terminar',
+    qzYes: 'Certo.',
+    qzNo: 'Não é essa. Resposta certa: {a}',
+    qzSum: '{r} de {n} certas',
+    qzPicSec: 'Praticar esta seção',
+    qzLogged: 'Prática salva',
+    qzCloseBtn: 'Fechar',
+    why_share_jep: '{s}% das questões do livro ({a})',
+    why_shareEst_jep: '≈{s}% das questões do livro ({a}, estimado)',
+    bankSub_jep: 'Só pelas notas das seções e pela memória · 60 questões com o peso de cada seção no livro (estimado)',
+    volNote_jep: 'Conta as questões que você respondeu em cada sessão (simulados contam 60).',
+    fcFormula_jep:
+      'p(seção) = domínio × retenção + 1/3 × (1 − retenção)      (sem resultado → seu nível geral)\npeso(seção) = parte dela nas questões do livro (contagem real quando conhecida, senão estimada pelas páginas)\nnota esperada μ = Σ peso × p\nacertos X ~ BetaBinomial(60, μ, ± erro do modelo)\nchance de passar = P(X ≥ 42)   ·   chance de {G}% = P(X ≥ {GN})\nQuestões perdidas (seção) = 60 × peso × (1 − p)',
+  });
+  Object.assign(I18N.ja, {
+    trackTitle: '学習の単位：Sporty’sのトピック、またはJeppesenの本のセクション（データは別々）',
+    trackOther: 'このバックアップは別の学習タブのものです。タブを切り替えてから読み込んでください',
+    tabQuiz: '問題',
+    progress_jep: '本の進捗',
+    secDone: '{t}セクション中{n} · ページの{p}%',
+    pagesN: '{n}ページ',
+    qzTitle: '問題バンク',
+    qzSub: '問題集で答えたすべての問題と、ここでの練習',
+    qzAll: 'すべて練習',
+    qzMissN: '間違いを練習（{n}）',
+    qzDone: '解いた問題',
+    qzRight: '初回で正解',
+    qzOpen: '要復習',
+    qzFixed: '克服済み',
+    qzCovered: '学習したセクション',
+    qzHard: '間違えやすい問題',
+    qzHardNone: '間違いの記録はありません。',
+    qzWrongN: '{n}回中{w}回不正解',
+    qzRead: '参照：理論書PDF {p}ページ「{h}」',
+    qzMap: '章とセクション別',
+    qzNoQ: '未学習',
+    qzSheets: '記録した解答用紙',
+    qzL_ok: '正解',
+    qzL_miss: '前回不正解',
+    qzL_fixed: '以前は不正解、今は正解',
+    qzL_new: '未回答',
+    qzPractice: '練習：問題集の各問題に対応する、独自の文章の問題',
+    qzNext: '次へ',
+    qzFinish: '終了',
+    qzYes: '正解。',
+    qzNo: '不正解。正しい答え：{a}',
+    qzSum: '{n}問中{r}問正解',
+    qzPicSec: 'このセクションを練習',
+    qzLogged: '練習を保存しました',
+    qzCloseBtn: '閉じる',
+    why_share_jep: '問題集の{s}%（{a}）',
+    why_shareEst_jep: '問題集の約{s}%（{a}、推定）',
+    bankSub_jep: 'セクションの正答率と記憶のみ · 問題集での各セクションの大きさ（推定）で重み付けした60問',
+    volNote_jep: '各セッションで答えた問題数を数えます（模試は60問）。',
+    fcFormula_jep:
+      'p(セクション) = 習熟度 × 保持率 + 1/3 × (1 − 保持率)      （結果なし → 全体の水準）\n比重 = 問題集の問題に占める割合（実数が分かればその数、なければページ数から推定）\n予想正答率 μ = Σ 比重 × p\n正解数 X ~ ベータ二項分布(60, μ, ± モデル誤差)\n合格確率 = P(X ≥ 42) · {G}%以上 = P(X ≥ {GN})\n失点（セクション）= 60 × 比重 × (1 − p)',
+  });
+  Object.assign(I18N.en, {
+    streakDay1: '1-day streak',
+    fcBased: 'based on {n} of {t} sections; the rest counts at your current level',
+    bankOverall1: 'includes your last practice test',
+    heatTitle_jep: 'Heat map by chapter and section',
+    heatNowSub_jep: 'Chance of a right answer per section today, chapter average on the left · click for the history',
+    heatSub_jep: 'Chance of a right answer per chapter and section over time · hover or tap a square',
+    trackedN_jep: 'sections tracked',
+  });
+  Object.assign(I18N.pt, {
+    streakDay1: '1 dia seguido',
+    fcBased: 'baseado em {n} de {t} seções; o resto conta no seu nível atual',
+    bankOverall1: 'inclui seu último simulado',
+    heatTitle_jep: 'Mapa de calor por capítulo e seção',
+    heatNowSub_jep:
+      'Chance de acertar cada seção hoje, com a média do capítulo à esquerda · clique para ver o histórico',
+    heatSub_jep: 'Chance de acertar cada capítulo e seção ao longo do tempo · passe o mouse ou toque',
+    trackedN_jep: 'seções acompanhadas',
+  });
+  Object.assign(I18N.ja, {
+    streakDay1: '1日連続',
+    fcBased: '{t}セクション中{n}の結果に基づく（残りは現在の水準で計算）',
+    bankOverall1: '直近の模試を含む',
+    heatTitle_jep: '章・セクション別ヒートマップ',
+    heatNowSub_jep: '今日のセクション別正答確率（左は章の平均）· クリックで履歴',
+    heatSub_jep: '章・セクション別の正答確率の推移 · カーソルまたはタップ',
+    trackedN_jep: '追跡中のセクション',
   });
   return { I18N };
 })();

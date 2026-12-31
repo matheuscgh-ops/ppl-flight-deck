@@ -11,6 +11,7 @@ const ForecastView = (() => {
     b.style.background = f.mu >= GOAL / 100 ? COLORS[3] : f.mu >= 0.7 ? COLORS[2] : '#ff6b5e';
     const goalMark = document.querySelector('#fcMini .m85');
     if (goalMark) goalMark.style.left = GOAL + '%';
+    $('#fcMini').title = JEPP ? basedOn() : '';
     $('#fcMiniSub').innerHTML = t('fcMiniSub')
       .replace('{p}', `<b>${Math.round(f.pass * 100)}%</b>`)
       .replace('{g}', `<b>${Math.round(f.goal * 100)}%</b>`);
@@ -30,11 +31,13 @@ const ForecastView = (() => {
     if (out[out.length - 1][0] !== span) out.push([span, forecast(today).mu]);
     return { start, span, pts: out };
   }
+  /* once the exam date has passed there is nothing to project: "exam day" is today, and no exam line is drawn */
+  const examDay = () => (state.deadline > todayISO() ? state.deadline : todayISO());
   function fcChartSVG(w, h) {
     const { start, span, pts } = forecastSeries(),
       ex = diffDays(start, state.deadline),
       x1 = Math.max(span + 1, Math.min(ex, span + 31)),
-      exam = forecast(todayISO(), state.deadline).mu;
+      exam = forecast(todayISO(), examDay()).mu;
     const L = 36,
       R = 8,
       T = 14,
@@ -62,7 +65,7 @@ const ForecastView = (() => {
       }
     }
     g += `<line class="ctoday" x1="${f(X(span))}" x2="${f(X(span))}" y1="${T}" y2="${T + ph}"/><text class="cx" x="${f(X(span) + 3)}" y="${T - 3}">${esc(t('todayMark'))}</text>`;
-    if (ex <= x1) {
+    if (ex >= span && ex <= x1) {
       g += `<line class="cexam" x1="${f(X(ex))}" x2="${f(X(ex))}" y1="${T}" y2="${T + ph}"/><text class="cx" x="${f(X(ex) - 3)}" y="${T - 3}" text-anchor="end" style="fill:var(--exam)">${esc(t('examShort'))}</text>`;
       g += `<path class="s-proj" style="stroke:#f5a524" data-hs="${esc(t('fcProj'))}" d="M${f(X(span))} ${f(Y(pts[pts.length - 1][1]))}L${f(X(ex))} ${f(Y(exam))}"/>`;
     }
@@ -73,14 +76,22 @@ const ForecastView = (() => {
     });
     return `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${esc(t('fcTitle'))}"${hv({ mode: 'line', l: L, t: T, pw, ph, x0: 0, x1, y0: lo, y1: 1, fmt: 'pct', base: start })}>${g}</svg>`;
   }
+  /* Jeppesen track: how much of the book is behind the number (the other sections count at your overall level) */
+  const basedOn = () =>
+    t('fcBased')
+      .replace(
+        '{n}',
+        chapterStats().reduce((k, c) => k + c.done, 0)
+      )
+      .replace('{t}', TOPICS.length);
   function renderForecast() {
     const f = forecast(),
-      ex = forecast(todayISO(), state.deadline),
+      ex = forecast(todayISO(), examDay()),
       pc = v => Math.round(v * 100) + '%';
     {
       const B = blended();
       $('#fcOverall').innerHTML =
-        `${esc(t('fcTitle'))}: <b>${Math.round(B.mu * 100)}%</b> · ${esc(B.n ? t('bankOverall').replace('{n}', B.n) : t('ovNoTests'))} <button type="button" class="linkbtn" id="fcToTests">${esc(t('statTests'))} →</button>`;
+        `${esc(t('fcTitle'))}: <b>${Math.round(B.mu * 100)}%</b> · ${esc(B.n ? t(B.n === 1 ? 'bankOverall1' : 'bankOverall').replace('{n}', B.n) : t('ovNoTests'))}${JEPP ? ' · ' + esc(basedOn()) : ''} <button type="button" class="linkbtn" id="fcToTests">${esc(t('statTests'))} →</button>`;
       $('#fcToTests').onclick = () => setStat('tests');
     }
     $('#fcKpis').innerHTML =

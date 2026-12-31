@@ -70,7 +70,7 @@ const PlanModel = (() => {
     24: 0.8,
     25: 0.8,
   };
-  const diffOf = i => DIFF[i] || 1;
+  const diffOf = i => (JEPP ? TOPICS[i].diff : DIFF[i] || 1);
   const easeOf = m => (!m || !m.reps.length ? 1.15 : Math.max(0.75, Math.min(1.15, 1.15 - 0.12 * Math.log2(1 + m.S))));
   /* the estimates before your own pace is applied (what a pace observation is compared with) */
   const answerBase = (i, st, m) => (60 / st.qph) * diffOf(i) * easeOf(m);
