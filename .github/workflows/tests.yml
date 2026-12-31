@@ -59,7 +59,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        suite: [test_board_order.py, test_mobile.py, test_plans.py, test_exam_ready.py, test_focus.py, test_phone_dash.py, test_score_right.py, test_errors.py, test_tour.py, test_next.py]
+        suite: [test_jeppesen.py, test_board_order.py, test_mobile.py, test_plans.py, test_exam_ready.py, test_focus.py, test_phone_dash.py, test_score_right.py, test_errors.py, test_tour.py, test_next.py]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
