@@ -1,5 +1,5 @@
 /* ===== module StageCheckModel (js/model/stage-check.js) — Jeppesen track =====
-   public: stagePool, stageChapters, stageNeed, stagePick, stageMix, stageRecord, fullTests, testSize, STAGE_SIZES, stagePending,
+   public: stagePool, stageChapters, stageNeed, stagePick, stageMix, stageRecord, fullTests, testSize, STAGE_SIZES, CHAPTER_Q, stagePending,
            stagePerQ, stageFit
    A practice test made here, with the questions of the sections already studied. It grows with the question bank.
 
@@ -24,12 +24,14 @@
      session (Schedule.packDay, buildPlan), as long as you want it that day: low energy leaves it out, and so does "Not today";
      it stays pending and comes back in the next session.
      time     one question = (60 ÷ questions per hour) × the mean difficulty of the sections × your pace, never over the exam's 2 min
-     size     the most questions (60, 45, 30, 20, 10 or all there are) that fit in the block
+     size     30 questions for a chapter, 60 for a general one, or the most (45, 30, 20, 10) that fit in the block
 
      a partial one never enters those: 20 questions about two sections say nothing about the rest of the exam. */
 const StageCheckModel = (() => {
   const STAGE_SIZES = [10, 20, 30, 45, 60],
     FULL_Q = 60,
+    /* the check of one finished chapter is a light sample: it finds the gaps, the general ones measure if you are ready */
+    CHAPTER_Q = 30,
     FULL_COVER = 0.8;
   const BANK = typeof JEPP_QUESTIONS !== 'undefined' ? JEPP_QUESTIONS : [];
   const studied = code => {
@@ -175,7 +177,7 @@ const StageCheckModel = (() => {
         return [];
       /* a chapter finished later in the week being planned has no questions here yet: its estimated size */
       const real = ids.every(i => inBank.has(JEPP_SECTIONS[i].code)) || !sim,
-        n = Math.min(FULL_Q, real ? stagePool(c.n).length : ids.reduce((a, i) => a + TOPICS[i].q, 0));
+        n = Math.min(CHAPTER_Q, real ? stagePool(c.n).length : ids.reduce((a, i) => a + TOPICS[i].q, 0));
       return n >= STAGE_SIZES[0] ? [{ ch: c.n, n, since }] : [];
     }).sort((a, b) => a.since.localeCompare(b.since) || a.ch - b.ch);
   }
@@ -198,6 +200,7 @@ const StageCheckModel = (() => {
     stagePerQ,
     stageFit,
     STAGE_SIZES,
+    CHAPTER_Q,
     stagePool,
     stageChapters,
     stageNeed,
@@ -213,6 +216,7 @@ const {
   stagePerQ,
   stageFit,
   STAGE_SIZES,
+  CHAPTER_Q,
   stagePool,
   stageChapters,
   stageNeed,
