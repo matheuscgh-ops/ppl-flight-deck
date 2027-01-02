@@ -314,7 +314,6 @@ const AppState = (() => {
             it.kind === 'custom' ||
             it.kind === 'reflect' ||
             it.kind === 'notes' ||
-            it.kind === 'break' ||
             (it.kind === 'topic' && Number.isInteger(it.i) && TOPICS[it.i]))
       )
       .map(it => {

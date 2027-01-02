@@ -532,7 +532,7 @@
   border-color: var(--line2);
 }
 
-/* ===== the pending stage check (today's list, Plan tab) and the breaks of a long block ===== */
+/* ===== the pending stage check (today's list, Plan tab) ===== */
 #stagePlan:empty,
 #stageTop:empty {
   display: none;
@@ -578,22 +578,11 @@
   color: #ffd08a;
   border-color: #b07a1e;
 }
-.r-break {
-  background: #1e2a2c;
-  color: #9fc7c4;
-}
 .r-stage {
   background: #3d2b14;
   color: #ffd08a;
 }
-.rchip.break {
-  background: #1e2a2c;
-  color: #9fc7c4;
-}
 .rchip.stage {
   background: #3d2b14;
   color: #ffd08a;
-}
-.pwlegend i.r-break {
-  border-left: 3px solid currentColor;
 }

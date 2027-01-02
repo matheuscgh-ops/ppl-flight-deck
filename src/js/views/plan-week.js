@@ -19,9 +19,7 @@ const PlanWeek = (() => {
   /* a drawn tick, centred by geometry (a ✓ character sits off-centre in most fonts) */
   const TICK = '<svg class="tick" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 8.4 6.8 11 12 5.4"/></svg>';
   const sizeOf = it =>
-    it.kind === 'custom' || it.kind === 'reflect' || it.kind === 'notes' || it.kind === 'break'
-      ? fmtMin(it.min)
-      : it.n + ' q';
+    it.kind === 'custom' || it.kind === 'reflect' || it.kind === 'notes' ? fmtMin(it.min) : it.n + ' q';
   const at = (top, rows) => `top:calc(var(--rowh) * ${top});height:calc(var(--rowh) * ${rows})`;
   function planLabel(p) {
     const range = p.type === 'daily' ? longDay(p.start) : `${shortDate(p.start)} – ${shortDate(addDays(p.start, 6))}`;
@@ -356,7 +354,7 @@ const PlanWeek = (() => {
       fitGrid();
       scrollGrid($('#pwGrid'), data.blocks, shown);
       $('#pwLegend').innerHTML =
-        ['due', 'weak', 'nodata', 'new', 'test', 'notes', ...(JEPP ? ['break'] : [])]
+        ['due', 'weak', 'nodata', 'new', 'test', 'notes']
           .map(r => `<span><i class="r-${r}"></i>${esc(t('rs_' + r))}</span>`)
           .join('') +
         `<span>✓ ${esc(t('planDone'))}</span><span>! ${esc(t('pwMissed'))}</span><span><b class="wkdaily">D</b> ${esc(t('pwDailyDay'))}</span>`;
@@ -450,7 +448,7 @@ const PlanWeek = (() => {
       /* an error review opens the notebook of its topic(s); "Review done" is there */
       openNotes(it.parts[0].i, { topics: it.parts.map(x => x.i), itemId: it.id });
     else if (it.kind === 'notes') goView('errors');
-    else if (it.kind === 'custom' || it.kind === 'reflect' || it.kind === 'break') toggleCheck(it.id);
+    else if (it.kind === 'custom' || it.kind === 'reflect') toggleCheck(it.id);
     else openModal(it.i, srModel(it.i).reps.length ? 'review' : 'study');
   };
   $('#pwNew').onclick = () => openWizard({ mode: 'new' });

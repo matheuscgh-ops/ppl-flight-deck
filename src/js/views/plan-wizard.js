@@ -136,17 +136,34 @@ const PlanWizard = (() => {
     );
     return tips.slice(0, 3);
   }
-  /* a pending stage check: how long to reserve, and what fits in the blocks you marked */
-  function stageTip() {
-    const p = JEPP && stagePending()[0],
-      d = days().find(x => x >= todayISO() && rangesTotal(W.blocks[x]));
-    if (!p) return [];
-    const min = Math.ceil((p.n * stagePerQ(p.ch)) / 15) * 15,
-      base = t('stTip').replace('{c}', p.ch).replace('{n}', p.n).replace('{t}', fmtMin(min));
-    if (!d) return [base];
-    /* what the planner would really place, with room for the review of the misses */
-    const it = packDay(d, W.blocks[d], W.energy[d] || 'medium', true).find(x => x.kind === 'test');
-    return [base + ' ' + (it ? t('stTipFits').replace('{n}', it.n) : t('stTipNo'))];
+  /* a stage check that is due: how long all of it takes, and what the blocks you marked hold (breaks are yours: leave them
+     between two blocks). With only what is cut short (step 3) it says nothing when everything fits. */
+  function stageTip(onlyShort) {
+    if (!JEPP) return [];
+    const marked = days().filter(x => x >= todayISO() && rangesTotal(W.blocks[x])),
+      d = marked.find(x => stageOnDay(x)),
+      date = d || days().find(x => x >= todayISO());
+    if (!date || (marked.length && !d)) return [];
+    const c = testCand(date, 'medium', settings(), true, { on: true });
+    if (!c || c.done) return [];
+    /* the shortest single block the planner fills with all of it and the review of the misses, in 15-minute steps */
+    let min = Math.ceil((c.n * c.answer) / 15) * 15;
+    while (
+      min < 300 &&
+      (packDay(date, [[1080, 1080 + min]], 'medium', true).find(x => x.kind === 'test') || { n: 0 }).n < c.n
+    )
+      min += 15;
+    const need = fmtMin(min),
+      it = d && packDay(d, W.blocks[d], W.energy[d] || 'medium', true).find(x => x.kind === 'test'),
+      fill = (k, n) =>
+        t(k)
+          .replace('{w}', c.ch ? t('stTipCh').replace('{c}', c.ch) : t('stTipAll'))
+          .replace('{n}', n)
+          .replace('{f}', c.n)
+          .replace('{t}', need),
+      part = d ? fill(!it ? 'stTipNo' : it.n < c.n ? 'stTipPart' : 'stTipFits', it ? it.n : 0) : '';
+    if (onlyShort) return d && (!it || it.n < c.n) ? [part] : [];
+    return [fill('stTip', c.n) + (part ? ' ' + part : '')];
   }
   /* is the stage check in for that day: your choice, otherwise the energy */
   const stageOnDay = d => W.stage[d] ?? energyOf(W.energy[d] || 'medium').test;
@@ -156,8 +173,9 @@ const PlanWizard = (() => {
       shown = phone ? [ds[W.dayIdx]] : ds,
       cur = currentDay();
     const tools = `<div class="wztools"><button type="button" id="wzUndo" ${W.hist.length ? '' : 'disabled'}>↶ ${esc(t('undo'))}</button><button type="button" id="wzRedo" ${W.fut.length ? '' : 'disabled'}>↷ ${esc(t('redo'))}</button><button type="button" id="wzClear" ${rangesTotal(W.blocks[cur]) ? '' : 'disabled'}>${esc(t('wzClear').replace('{d}', longDay(cur)))}</button>${W.type === 'weekly' ? `<button type="button" id="wzCopy" ${rangesTotal(W.blocks[cur]) ? '' : 'disabled'}>${esc(t('wzCopyDay').replace('{d}', longDay(cur)))}</button>` : ''}<span class="wztotal">${esc(t('wzTotal'))} <b>${fmtMin(totalBlocked())}</b></span></div>`;
-    const tips = [...stageTip(), ...blockTips()];
-    return `<p class="wzhint">${esc(t(matchMedia('(hover:none)').matches ? 'wzHintTouch' : 'wzHintMouse'))}</p>${tools}${phone && ds.length > 1 ? stripHTML(ds, W.dayIdx, 'data-wzd', W.blocks) : ''}<div id="wzGrid">${gridHTML(shown, { blocks: W.blocks }, 'select', { anchor: W.anchor })}</div>${tips.length ? `<div class="wztips">${tips.map(x => `<span>${esc(x)}</span>`).join('')}</div>` : ''}`;
+    const tips = blockTips(),
+      stage = stageTip();
+    return `<p class="wzhint">${esc(t(matchMedia('(hover:none)').matches ? 'wzHintTouch' : 'wzHintMouse'))}</p>${stage.length ? `<div class="wztips"><span>${esc(stage[0])}</span></div>` : ''}${tools}${phone && ds.length > 1 ? stripHTML(ds, W.dayIdx, 'data-wzd', W.blocks) : ''}<div id="wzGrid">${gridHTML(shown, { blocks: W.blocks }, 'select', { anchor: W.anchor })}</div>${tips.length ? `<div class="wztips">${tips.map(x => `<span>${esc(x)}</span>`).join('')}</div>` : ''}`;
   }
 
   /* ---------- step 3: topics ---------- */
@@ -236,8 +254,10 @@ const PlanWizard = (() => {
     const ds = days().filter(d => rangesTotal(W.blocks[d]));
     if (!ds.length) return `<div class="pwempty">${esc(t('wzNoBlocks'))}</div>`;
     const top = `<div class="wztools"><button type="button" id="wzResuggest">↻ ${esc(t('wzResuggest'))}</button><span class="wztotal">${esc(t('wzPlanned'))} <b>${fmtMin(W.items.reduce((a, it) => a + it.min, 0))}</b> / ${fmtMin(totalBlocked())}</span></div>`;
+    const short = stageTip(true);
     return (
       top +
+      (short.length ? `<div class="wztips"><span>${esc(short[0])}</span></div>` : '') +
       ds
         .map(d => {
           const rs = W.blocks[d],
@@ -255,17 +275,16 @@ const PlanWizard = (() => {
                 const r = it.kind === 'test' ? 'test' : it.reason || 'custom';
                 /* the review of a topic's misses sits right under it, as part of that topic */
                 const child = it.kind === 'reflect' && it.of && its.some(x => x.id === it.of);
-                const minutesOnly =
-                    it.kind === 'custom' || it.kind === 'reflect' || it.kind === 'notes' || it.kind === 'break',
+                const minutesOnly = it.kind === 'custom' || it.kind === 'reflect' || it.kind === 'notes',
                   sub = child
                     ? t('reflectMisses').replace('{n}', it.parts[0].m)
                     : it.kind === 'reflect'
                       ? reflectDetail(it)
-                      : it.kind === 'notes' || it.kind === 'break'
-                        ? t('reason_' + it.kind)
+                      : it.kind === 'notes'
+                        ? t('reason_notes')
                         : t('rs_' + r) + (it.kind === 'custom' ? '' : ' · ' + t('wzGoal'));
                 /* drag the card (or its grip on touch screens) to move it; click or tap it to edit */
-                const editable = !past && it.kind !== 'reflect' && it.kind !== 'notes' && it.kind !== 'break';
+                const editable = !past && it.kind !== 'reflect' && it.kind !== 'notes';
                 return `<div class="wzit r-${r}${child ? ' child' : ''}${editable ? ' editable' : ''}" data-wid="${esc(it.id)}"${editable ? ` role="button" tabindex="0" aria-label="${esc(t('pwEdit') + ': ' + itemName(it))}"` : ''}><span class="wzt">${child || past ? '' : `<span class="wzgrip" aria-hidden="true">⠿</span>`}${clockOf(it.start)}</span><span class="wzn">${esc(itemName(it))}${it.kind === 'topic' ? notesBadge(it.i) : ''}<small>${esc(sub)}</small></span><span class="wzq">${minutesOnly ? '' : it.n + ' q · '}${fmtMin(it.min)}</span><span class="wzacts">${past ? '' : `<button type="button" data-wact="del" aria-label="${esc(t('del'))}">×</button>`}</span></div>`;
               };
               const rows = groupsOf(its)

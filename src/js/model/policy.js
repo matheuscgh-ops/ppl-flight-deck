@@ -108,8 +108,12 @@ const Policy = (() => {
       ? c.manual
         ? Math.min(c.n, 5)
         : c.n
-      : /* a new Jeppesen section may be split, so the next one never jumps ahead of it */
-        Math.min(c.full, Math.max(JEPP && c.reason === 'new' ? 0 : minQ, Math.ceil(10 / c.per)));
+      : /* a new Jeppesen section may be split, so the next one never jumps ahead of it; a review is never
+           refused for being as short as it was planned */
+        Math.min(
+          c.full,
+          Math.max(JEPP ? (c.reason === 'new' ? 0 : Math.min(minQ, c.nRef)) : minQ, Math.ceil(10 / c.per))
+        );
   function activityOf(m, reason, E, i, status) {
     const mast = m.mastery;
     if (reason === 'new' && !m.obs && !m.reps.length) return E.order === 'easy' ? 'concept' : 'newQ';
@@ -255,7 +259,21 @@ const Policy = (() => {
         next = fresh.slice(0, 3),
         per = c => c.n * c.per,
         top = Math.max(0, ...next.map(c => c.value / per(c)));
-      next.forEach((c, k) => (c.value = top * per(c) * Math.pow(0.97, k)));
+      /* dens = that worth per minute, kept when a chunk is trimmed: the last section gives way first, never the next one */
+      next.forEach((c, k) => {
+        c.dens = top * Math.pow(0.97, k);
+        c.value = per(c) * c.dens;
+      });
+      /* rotation: the two most valuable reviews due are placed before any new material, so a long section never pushes them out */
+      if (top)
+        out
+          .filter(c => c.reason === 'due' && !c.done)
+          .sort((a, b) => b.value / per(b) - a.value / per(a))
+          .slice(0, COVER_PER_DAY)
+          .forEach((c, k) => {
+            c.dens = Math.max(c.value / per(c), top * (1.1 - k * 0.02));
+            c.value = per(c) * c.dens;
+          });
       fresh.slice(3).forEach(c => out.splice(out.indexOf(c), 1));
     }
     /* coverage: the 2 topics idle longest (14+ days, or never studied — the highest risk first) are worth at least
@@ -407,7 +425,7 @@ const Policy = (() => {
         (a, b) =>
           (b.kind === 'test') - (a.kind === 'test') ||
           late(a) - late(b) ||
-          (late(a) ? b.value / (b.n * b.per) - a.value / (a.n * a.per) : key(b) - key(a))
+          (late(a) ? b.dens - a.dens : key(b) - key(a))
       );
   }
   return {
