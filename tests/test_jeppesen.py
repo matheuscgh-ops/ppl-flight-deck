@@ -43,7 +43,8 @@ with sync_playwright() as p:
     sp_stat, sp_raw = ev(STAT), ls(pg, SP)
     switch(pg, 'jeppesen')
     check('switching opens 30 sections in 10 chapters', ev("TRACK") == 'jeppesen' and ev("TOPICS.length") == 30 and ev("JEPP_CHAPTERS.every(c=>TOPICS.some(x=>x.chapter===c.n))"))
-    check('it starts with no practice test, pace, plan or score from the other track', ev("[state.tests.length,state.paces.length,state.plans.length,state.scores.filter(x=>x!=null).length]") == [0, 0, 0, 2])
+    check('it starts with no practice test, pace, plan or score from the other track', ev("[state.tests.length,state.paces.length,state.plans.length,state.scores.filter(x=>x!=null).length]") == [0, 0, 0, ev("new Set(JEPP_LOG.map(l=>l.section)).size")])
+    check("the switch's tooltip still names both tracks on the Jeppesen track", 'Sporty' in ev("t('trackTitle')") and 'Jeppesen' in ev("t('trackTitle')"), ev("t('trackTitle')"))
     check('only the exam date and the language came along', ev("diffDays(todayISO(),state.deadline)") == 60 and ev("lang") == 'pt')
     jp_stat = ev(STAT)
     # wreck the Sporty's data: no Jeppesen statistic may move

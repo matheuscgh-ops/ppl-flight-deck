@@ -406,7 +406,7 @@ const AppState = (() => {
     const L = I18N[lang] || I18N.en,
       v = (JEPP ? (L[k + '_jep'] ?? I18N.en[k + '_jep']) : null) ?? L[k] ?? I18N.en[k];
     return typeof v === 'string'
-      ? (JEPP ? v.replace(/Sporty[’']s/g, 'Jeppesen') : v)
+      ? (JEPP && k !== 'trackTitle' ? v.replace(/Sporty[’']s/g, 'Jeppesen') : v)
           .replace(/\{G\}/g, GOAL)
           .replace(/\{GN\}/g, GOAL_N)
           .replace(/\{RV\}/g, Math.round(pref('reviewAt') * 100))
