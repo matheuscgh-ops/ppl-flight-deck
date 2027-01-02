@@ -2701,7 +2701,7 @@ const Translations = (() => {
     stTip: 'Stage check due ({w}): all {n} questions and the review of your misses take about {t}.',
     stTipFits: 'In the time you marked: all {n}.',
     stTipPart:
-      'The time you marked holds {n} of {f} questions. For a complete one, mark a single block of at least {t}.',
+      'The time you marked holds {n} of {f} stage check questions. For a complete one, mark a single block of at least {t}.',
     stTipNo: 'The time you marked is too short for it: mark a block of at least {t}, or it stays for the next session.',
     stTipCh: 'chapter {c}',
     stTipAll: 'everything covered',
@@ -2722,7 +2722,7 @@ const Translations = (() => {
     stTip: 'Stage check na vez ({w}): as {n} questões mais a revisão dos erros levam cerca de {t}.',
     stTipFits: 'No tempo que você marcou cabem as {n}.',
     stTipPart:
-      'No tempo que você marcou cabem {n} de {f} questões. Para o completo, marque um bloco único de pelo menos {t}.',
+      'No tempo que você marcou cabem {n} das {f} questões do stage check. Para o completo, marque um bloco único de pelo menos {t}.',
     stTipNo:
       'O tempo que você marcou é curto demais para ele: marque um bloco de pelo menos {t}, ou ele fica para a próxima sessão.',
     stTipCh: 'capítulo {c}',
@@ -2743,7 +2743,8 @@ const Translations = (() => {
     stStale: '第{c}章を終える前に始めたもので、全体をカバーしていません。破棄して最初から始めてください。',
     stTip: 'ステージチェックの番です（{w}）：{n}問と間違いの見直しで約{t}かかります。',
     stTipFits: '選んだ時間に{n}問すべて入ります。',
-    stTipPart: '選んだ時間に入るのは{f}問中{n}問です。すべて解くには{t}以上の連続した時間を選んでください。',
+    stTipPart:
+      '選んだ時間に入るのはステージチェック{f}問中{n}問です。すべて解くには{t}以上の連続した時間を選んでください。',
     stTipNo: '選んだ時間では短すぎます。{t}以上の時間を選ぶか、次のセッションに回ります。',
     stTipCh: '第{c}章',
     stTipAll: '学習済みすべて',
