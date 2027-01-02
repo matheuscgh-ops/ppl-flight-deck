@@ -1,5 +1,6 @@
 /* ===== module StageCheckModel (js/model/stage-check.js) — Jeppesen track =====
-   public: stagePool, stageChapters, stageNeed, stagePick, stageMix, stageRecord, fullTests, testSize, STAGE_SIZES
+   public: stagePool, stageChapters, stageNeed, stagePick, stageMix, stageRecord, fullTests, testSize, STAGE_SIZES, stagePending,
+           stagePerQ, stageFit
    A practice test made here, with the questions of the sections already studied. It grows with the question bank.
 
    WHICH QUESTIONS (need × size, balanced)
@@ -18,6 +19,13 @@
      a complete one      60 questions covering at least 80% of the guide: also counts in the blended forecast, its error, the
                          calibration and the readiness check, like any practice test (and then its section results are
                          left out of the model part, so it never counts twice)
+   WHEN ONE IS PENDING
+     a chapter with all its sections studied, until a stage check has asked something from each of them. It opens the next study
+     session (Schedule.packDay, buildPlan), as long as you want it that day: low energy leaves it out, and so does "Not today";
+     it stays pending and comes back in the next session.
+     time     one question = (60 ÷ questions per hour) × the mean difficulty of the sections × your pace, never over the exam's 2 min
+     size     the most questions (60, 45, 30, 20, 10 or all there are) that fit in the block
+
      a partial one never enters those: 20 questions about two sections say nothing about the rest of the exam. */
 const StageCheckModel = (() => {
   const STAGE_SIZES = [10, 20, 30, 45, 60],
@@ -139,7 +147,78 @@ const StageCheckModel = (() => {
   const fullTests = upTo => scoredTests(upTo).filter(x => !x.stage || (x.q >= FULL_Q && x.cover >= FULL_COVER));
   /* questions of a practice test in a plan: 60, or the ones available on the Jeppesen track */
   const testSize = () => (JEPP ? Math.min(FULL_Q, stagePool().length) : FULL_Q);
-  return { STAGE_SIZES, stagePool, stageChapters, stageNeed, stagePick, stageMix, stageRecord, fullTests, testSize };
+  /* chapters finished and not tested since, the longest waiting first: [{ ch, n, since }]. sim (planning a week): { seen: questions of
+     each section placed on earlier days, done: chapters tested on them }. Repeating a section later does not ask for another one. */
+  function stagePending(sim) {
+    if (!JEPP) return [];
+    const inBank = new Set(BANK.map(q => q.section)),
+      firstDay = i => {
+        const ds = state.events
+          .filter(
+            e =>
+              e.topic === i &&
+              e.kind !== 'move' &&
+              !e.partial &&
+              (!e.proj || (sim && (sim.seen[i] || 0) > TOPICS[i].q - NEW_LEFT))
+          )
+          .map(e => e.date)
+          .sort();
+        return ds[0] || null;
+      };
+    return JEPP_CHAPTERS.flatMap(c => {
+      if (sim && sim.done.has(c.n)) return [];
+      const ids = JEPP_SECTIONS.map((_, i) => i).filter(i => JEPP_SECTIONS[i].chapter === c.n),
+        days = ids.map(firstDay);
+      if (days.includes(null)) return [];
+      const since = days.sort().at(-1);
+      if ((state.exams || []).some(x => x.stage && x.date >= since && ids.every(i => x.topics.some(y => y.i === i))))
+        return [];
+      /* a chapter finished later in the week being planned has no questions here yet: its estimated size */
+      const real = ids.every(i => inBank.has(JEPP_SECTIONS[i].code)) || !sim,
+        n = Math.min(FULL_Q, real ? stagePool(c.n).length : ids.reduce((a, i) => a + TOPICS[i].q, 0));
+      return n >= STAGE_SIZES[0] ? [{ ch: c.n, n, since }] : [];
+    }).sort((a, b) => a.since.localeCompare(b.since) || a.ch - b.ch);
+  }
+  /* minutes per question of a stage check about a chapter (0 = everything covered) */
+  function stagePerQ(ch, st = settings()) {
+    const pool = ch ? [] : stagePool(),
+      ids = ch
+        ? JEPP_SECTIONS.map((_, i) => i).filter(i => JEPP_SECTIONS[i].chapter === ch)
+        : pool.map(q => sectionIndex(q.section)),
+      w = ids.map(i => (ch ? TOPICS[i].q : 1)),
+      W = w.reduce((a, x) => a + x, 0);
+    const diff = W ? ids.reduce((a, i, k) => a + w[k] * TOPICS[i].diff * paceFactor(i), 0) / W : 1;
+    return Math.min(2, (60 / st.qph) * diff);
+  }
+  /* how many of its n questions fit in cap minutes, at per minutes each: all of them or a round number; 0 = not even 10 */
+  const stageFit = (n, per, cap) =>
+    [n, ...STAGE_SIZES.filter(x => x < n).reverse()].find(x => Math.ceil(x * per - 1e-9) <= cap) || 0;
+  return {
+    stagePending,
+    stagePerQ,
+    stageFit,
+    STAGE_SIZES,
+    stagePool,
+    stageChapters,
+    stageNeed,
+    stagePick,
+    stageMix,
+    stageRecord,
+    fullTests,
+    testSize,
+  };
 })();
-const { STAGE_SIZES, stagePool, stageChapters, stageNeed, stagePick, stageMix, stageRecord, fullTests, testSize } =
-  StageCheckModel;
+const {
+  stagePending,
+  stagePerQ,
+  stageFit,
+  STAGE_SIZES,
+  stagePool,
+  stageChapters,
+  stageNeed,
+  stagePick,
+  stageMix,
+  stageRecord,
+  fullTests,
+  testSize,
+} = StageCheckModel;

@@ -1,5 +1,5 @@
 /* ===== module Policy (js/model/policy.js) =====
-   public: ENERGY, energyOf, doneOn, topicCands, testCand, selectCands, orderCands, hardnessOf, minChunk, COVER_DAYS
+   public: ENERGY, energyOf, doneOn, topicCands, testCand, selectCands, orderCands, hardnessOf, minChunk, NEW_LEFT, COVER_DAYS
    The ONE place that decides what is worth studying. The daily suggestion (buildPlan), the plan with times (packDay),
    the weekly plan (suggestDays) and Refresh plan all take their candidates and values from here; only how the chosen
    work is laid out differs (one list vs time blocks).
@@ -50,6 +50,8 @@ const Policy = (() => {
     T_PENDING = 1.25,
     T_NEW_STRETCH = 0.8,
     T_CHAPTER = 2.5,
+    /* Jeppesen: fewer questions than this left of a new section do not make a block of their own */
+    NEW_LEFT = 5,
     TEST_VALUE = 60;
   const ENERGY = {
     low: { test: false, chunk: 20, order: 'easy' },
@@ -102,7 +104,12 @@ const Policy = (() => {
   /* the smallest chunk worth doing: minQ questions or 10 minutes (the whole topic when it is smaller); a practice test
      is done whole — only one you added yourself may be cut to what fits (never under 5 questions) */
   const minChunk = (c, minQ) =>
-    c.kind === 'test' ? (c.manual ? Math.min(c.n, 5) : c.n) : Math.min(c.full, Math.max(minQ, Math.ceil(10 / c.per)));
+    c.kind === 'test'
+      ? c.manual
+        ? Math.min(c.n, 5)
+        : c.n
+      : /* a new Jeppesen section may be split, so the next one never jumps ahead of it */
+        Math.min(c.full, Math.max(JEPP && c.reason === 'new' ? 0 : minQ, Math.ceil(10 / c.per)));
   function activityOf(m, reason, E, i, status) {
     const mast = m.mastery;
     if (reason === 'new' && !m.obs && !m.reps.length) return E.order === 'easy' ? 'concept' : 'newQ';
@@ -133,7 +140,9 @@ const Policy = (() => {
       const m = srModel(i, date, true),
         status = state.statuses[i],
         isNew = ['Todo', 'Doing'].includes(status),
-        due = m.reps.length && m.over != null && m.over >= 0,
+        /* a section still being read for the first time goes on as new, it is not a review */
+        reading = JEPP && isNew && opts.seen && opts.seen[i] && opts.seen[i] <= x.q - NEW_LEFT,
+        due = !reading && m.reps.length && m.over != null && m.over >= 0,
         weak = !m.prior && !isNew && m.mastery * 100 < weakBelow,
         seenNew = (opts.seen && opts.seen[i]) || 0,
         last = lastTouch(i, date, m),
@@ -147,7 +156,9 @@ const Policy = (() => {
             ? 'weak'
             : m.tracked && !m.reps.length && !m.obs
               ? 'nodata'
-              : isNew && seenNew < x.q && !(m.last && diffDays(m.last, date) < 2)
+              : isNew &&
+                  (JEPP ? seenNew <= x.q - NEW_LEFT || !seenNew : seenNew < x.q) &&
+                  ((JEPP && seenNew) || !(m.last && diffDays(m.last, date) < 2))
                 ? 'new'
                 : idle >= COVER_DAYS
                   ? 'coverage'
@@ -156,6 +167,8 @@ const Policy = (() => {
                     ? 'coverage'
                     : null;
       if (!reason) return;
+      /* the stage check of the day already asks about this chapter; the reviews of every other one stay */
+      if (opts.skipChapter && x.chapter === opts.skipChapter && reason !== 'new') return;
       if (final && reason === 'new' && !m.obs && !m.reps.length) return;
       if (lastDay && reason === 'nodata') return;
       const pNow = chanceAt(m, date),
@@ -211,7 +224,7 @@ const Policy = (() => {
         kind: 'topic',
         i,
         n,
-        full: x.q,
+        full: JEPP && reason === 'new' ? x.q - seenNew : x.q,
         reason,
         /* left undone on an earlier day and moved by Refresh plan: placed before anything else */
         forced: reason === 'carried',
@@ -234,6 +247,17 @@ const Policy = (() => {
         date,
       });
     });
+    /* Jeppesen: new sections come in the order of the study calendar, a chapter already started before the others. Only the next
+       three are candidates, each worth a little less per minute than the one before it, so the order always holds. */
+    if (JEPP) {
+      const rank = c => (started.has(TOPICS[c.i].chapter) ? 0 : 100) + JEPP_ORDER.indexOf(JEPP_SECTIONS[c.i].code),
+        fresh = out.filter(c => c.reason === 'new').sort((a, b) => rank(a) - rank(b)),
+        next = fresh.slice(0, 3),
+        per = c => c.n * c.per,
+        top = Math.max(0, ...next.map(c => c.value / per(c)));
+      next.forEach((c, k) => (c.value = top * per(c) * Math.pow(0.97, k)));
+      fresh.slice(3).forEach(c => out.splice(out.indexOf(c), 1));
+    }
     /* coverage: the 2 topics idle longest (14+ days, or never studied — the highest risk first) are worth at least
        the median value per minute of the day; 2 a day, so they rotate in without crowding out the reviews due.
        (measured on the full minutes, answering + review, so the daily list and the calendar lift the same topics) */
@@ -241,7 +265,7 @@ const Policy = (() => {
       dens = out.map(c => c.value / full(c)).sort((a, b) => a - b),
       med = dens.length ? dens[Math.floor(dens.length / 2)] : 0;
     out
-      .filter(c => c.idle >= COVER_DAYS && c.value / full(c) < med)
+      .filter(c => c.idle >= COVER_DAYS && c.value / full(c) < med && !(JEPP && c.reason === 'new'))
       .sort((a, b) => b.idle - a.idle || b.risk - a.risk || a.i - b.i)
       .slice(0, COVER_PER_DAY)
       .forEach(c => {
@@ -253,7 +277,7 @@ const Policy = (() => {
     let forcedAreas = 0;
     (opts.areaShort || []).forEach(a => {
       const c = out
-        .filter(x => examShare(x.i).area === a && !x.done)
+        .filter(x => examShare(x.i).area === a && !x.done && !(JEPP && x.reason === 'new'))
         .sort((x, y) => y.value / full(y) - x.value / full(x))[0];
       if (!c) return;
       if (c.value / full(c) < med) c.value = med * full(c);
@@ -267,7 +291,55 @@ const Policy = (() => {
     return out;
   }
   /* the practice test of the day, when one is due (or added by hand), as a candidate; null otherwise */
-  function testCand(date, mode, st, withReview) {
+  /* Jeppesen: a stage check. One pending for a finished chapter comes first; otherwise the periodic one. Medium and high energy
+     include it, low does not, and opts.on (true / false) is your own choice for that day. It is sized to opts.cap minutes. */
+  function stageCand(date, mode, st, withReview, opts) {
+    const man = date === todayISO() && typeof manualTest === 'function' && manualTest(date),
+      pend = stagePending(opts.sim)[0],
+      testsToday = (state.tests || []).some(x => x.date === date),
+      tw = testWhy(date, st),
+      want = man || (opts.on ?? energyOf(mode).test);
+    if (examPhase(date) === 'lastday' && !man) return null;
+    const ask = pend || tw.due || man;
+    if (!testsToday && !(ask && want)) return null;
+    const live = pend && want,
+      done = testsToday && !live,
+      ch = live ? pend.ch : 0,
+      size = live ? pend.n : testSize();
+    if (size < 10) return null;
+    const ids = TOPICS.map((_, i) => i).filter(i =>
+        ch ? TOPICS[i].chapter === ch : state.events.some(e => e.topic === i)
+      ),
+      p = ids.length
+        ? ids.reduce((a, i) => a + chanceAt(srModel(i, date, true), date), 0) / ids.length
+        : blended(date).mu,
+      answer = stagePerQ(ch, st),
+      review = (1 - p) * st.reviewMin,
+      per = withReview ? answer + review : answer,
+      n = done || !opts.cap ? size : stageFit(size, per, opts.cap);
+    if (!n) return null;
+    return {
+      kind: 'test',
+      ch,
+      forced: true,
+      manual: !!man,
+      n,
+      full: size,
+      reason: ch ? 'stage' : tw.due ? tw.reason : man ? 'testManual' : 'test',
+      activity: 'test',
+      done,
+      per,
+      review,
+      answer,
+      diff: 1,
+      p,
+      value: TEST_VALUE,
+      why: [],
+      date,
+    };
+  }
+  function testCand(date, mode, st, withReview, opts = {}) {
+    if (JEPP) return stageCand(date, mode, st, withReview, opts);
     const E = energyOf(mode),
       lastDay = examPhase(date) === 'lastday',
       testsToday = (state.tests || []).filter(x => x.date === date).length,
@@ -327,9 +399,41 @@ const Policy = (() => {
           : o === 'hard'
             ? hardnessOf(c)
             : c.value / Math.max(0.1, (c.n || 1) * (c.per || 1));
-    return list.slice().sort((a, b) => (b.kind === 'test') - (a.kind === 'test') || key(b) - key(a));
+    /* Jeppesen: reviews due before new material, and new sections in the order they were given (the study calendar) */
+    const late = c => (JEPP && c.reason === 'new' ? 1 : 0);
+    return list
+      .slice()
+      .sort(
+        (a, b) =>
+          (b.kind === 'test') - (a.kind === 'test') ||
+          late(a) - late(b) ||
+          (late(a) ? b.value / (b.n * b.per) - a.value / (a.n * a.per) : key(b) - key(a))
+      );
   }
-  return { ENERGY, energyOf, doneOn, topicCands, testCand, selectCands, orderCands, hardnessOf, minChunk, COVER_DAYS };
+  return {
+    ENERGY,
+    energyOf,
+    doneOn,
+    topicCands,
+    testCand,
+    selectCands,
+    orderCands,
+    hardnessOf,
+    minChunk,
+    NEW_LEFT,
+    COVER_DAYS,
+  };
 })();
-const { ENERGY, energyOf, doneOn, topicCands, testCand, selectCands, orderCands, hardnessOf, minChunk, COVER_DAYS } =
-  Policy;
+const {
+  ENERGY,
+  energyOf,
+  doneOn,
+  topicCands,
+  testCand,
+  selectCands,
+  orderCands,
+  hardnessOf,
+  minChunk,
+  NEW_LEFT,
+  COVER_DAYS,
+} = Policy;

@@ -1,5 +1,5 @@
 /* ===== module StageCheckView (js/views/stage-check.js) — Jeppesen track =====
-   public: renderStage, openStage
+   public: renderStage, openStage, stageBanner
    The Stage check card on the Practice tests tab (what it will draw from, size, start) and the test itself: no feedback
    until the end, answers can be changed, questions flagged and visited in any order. The test in progress is kept in this
    browser, so closing the page or locking the phone loses nothing. The rules are in StageCheckModel. */
@@ -47,11 +47,18 @@ const StageCheckView = (() => {
       $('#stageBody').innerHTML = `<p class="muted">${esc(t('stEmpty'))}</p>`;
       return;
     }
-    const sizes = [...STAGE_SIZES.filter(x => x < pool.length), Math.min(60, pool.length)],
-      done = chapterStats().filter(c => c.done === c.ids.length && !testedSince(c));
+    const most = Math.min(60, pool.length),
+      sizes = [...STAGE_SIZES.filter(x => x < most), most],
+      done = stagePending(),
+      /* the test in progress was started before a chapter now pending was finished */
+      stale =
+        saved &&
+        done.find(c =>
+          JEPP_SECTIONS.some(s => s.chapter === c.ch && !saved.ids.some(id => qOf(id).section === s.code))
+        );
     $('#stageBody').innerHTML =
       (done.length
-        ? `<p class="stready">${esc(t('stChapDone').replace('{c}', done.map(c => c.n).join(', ')))}</p>`
+        ? `<p class="stready">${esc(t('stChapDone').replace('{c}', done.map(c => c.ch).join(', ')))}</p>`
         : '') +
       `<div class="stagerow"><span class="flabel">${esc(t('stScope'))}</span>${seg([[0, t('stAll')], ...(chs.length > 1 ? chs.map(c => [c, t('stChap').replace('{c}', c)]) : [])], scope, 'sc')}</div>` +
       `<div class="stagerow"><span class="flabel">${esc(t('stSize'))}</span>${seg(
@@ -66,22 +73,60 @@ const StageCheckView = (() => {
           .replace('{m}', m.miss)
           .replace('{o}', m.old)
       )}</p>` +
+      (stale ? `<p class="ststale">${esc(t('stStale').replace('{c}', stale.ch))}</p>` : '') +
       `<div class="mbtns"><button type="button" class="primary" id="stageGo">${esc(t(saved ? 'stResume' : 'stStart').replace('{n}', saved ? Object.keys(saved.ans).length + '/' + saved.ids.length : n))}</button>${saved ? `<button type="button" id="stageDrop">${esc(t('stDrop'))}</button>` : ''}</div>`;
   }
-  /* a finished chapter already in a stage check since its last section was studied */
-  const testedSince = c => {
-    const last = state.events
-      .filter(e => c.ids.includes(e.topic) && e.kind !== 'move')
-      .map(e => e.date)
-      .sort()
-      .at(-1);
-    return (state.exams || []).some(x => x.stage && x.date >= last && c.ids.every(i => x.topics.some(y => y.i === i)));
-  };
-  function openStage() {
+  /* ch, n: the chapter and the size the plan asked for */
+  function openStage(ch, n) {
+    scope = ch && stageChapters().length > 1 ? ch : 0;
+    size = n && [...STAGE_SIZES, Math.min(60, stagePool(scope).length)].includes(n) ? n : 0;
     goView('tests');
+    renderStage();
     $('#stageCard').scrollIntoView({ block: 'start' });
     $('#stageGo')?.focus();
   }
+
+  /* the pending stage check, on top of today's list and of the Plan tab: start it, or leave it for another day */
+  function stageBanner() {
+    const p = JEPP && stagePending()[0];
+    if (!p || examPhase() === 'lastday') return '';
+    const T = todayPlan(),
+      it = T.items.find(x => x.kind === 'test' && !x.done),
+      n = (it && it.n) || p.n,
+      min = Math.round(n * stagePerQ(p.ch));
+    return `<div class="stpend${it ? '' : ' off'}"><span><b>${esc(t('stPend').replace('{c}', p.ch))}</b><small>${esc(
+      t(it ? 'stPendFirst' : 'stPendOff')
+        .replace('{n}', n)
+        .replace('{t}', fmtMin(min))
+    )}</small></span><button type="button" class="primary" data-stgo="${p.ch}" data-stn="${n}">${esc(t('stPendGo'))}</button><button type="button" data-stday="${it ? 0 : 1}">${esc(t(it ? 'stPendSkip' : 'stPendAdd'))}</button></div>`;
+  }
+  /* in or out for today: in the suggestion, or in the saved plan that drives today (only today is planned again) */
+  function setStageDay(on) {
+    const T = todayPlan(),
+      d = todayISO();
+    if (T.source === 'suggested') {
+      state.plan = { ...planDay(), stage: on, ...(on ? {} : { test: false }) };
+      save();
+      render();
+      return;
+    }
+    commit(
+      () => {
+        const p = state.plans.find(x => x.id === T.plan.id);
+        p.stage = { ...(p.stage || {}), [d]: on };
+        p.items = p.items.filter(x => !(x.date === d && x.kind === 'test' && !itemDone(x)));
+        refreshPlans(d);
+      },
+      t(on ? 'stPendAdded' : 'stPendSkipped')
+    );
+    if (on && !todayPlan().items.some(x => x.kind === 'test' && !x.done)) toast(t('stPendNoRoom'));
+  }
+  document.addEventListener('click', e => {
+    const go = e.target.closest('[data-stgo]'),
+      day = e.target.closest('[data-stday]');
+    if (go) openStage(+go.dataset.stgo, +go.dataset.stn);
+    else if (day) setStageDay(day.dataset.stday === '1');
+  });
 
   /* ---------- the test ---------- */
   function begin() {
@@ -226,6 +271,6 @@ const StageCheckView = (() => {
       ex = x && (state.exams || []).find(y => y.examId === x.exam);
     if (ex) showResult(x, ex);
   });
-  return { renderStage, openStage };
+  return { renderStage, openStage, stageBanner };
 })();
-const { renderStage, openStage } = StageCheckView;
+const { renderStage, openStage, stageBanner } = StageCheckView;

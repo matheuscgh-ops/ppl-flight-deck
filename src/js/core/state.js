@@ -140,10 +140,14 @@ const AppState = (() => {
         o.settings && typeof o.settings === 'object'
           ? {
               minutes: +o.settings.minutes || DEF_SET0.minutes,
-              qph: +o.settings.qph || DEF_SET0.qph,
+              /* Jeppesen: the old defaults (40, and a test every 3 days) become the new ones once; after that they are your own choice */
+              qph: JEPP && !o.settings.qphV && +o.settings.qph === 40 ? DEF_SET0.qph : +o.settings.qph || DEF_SET0.qph,
+              ...(JEPP ? { qphV: 2 } : {}),
               testEvery:
                 o.settings.testEvery != null && Number.isFinite(+o.settings.testEvery)
-                  ? +o.settings.testEvery
+                  ? JEPP && !o.settings.qphV && +o.settings.testEvery === 3
+                    ? DEF_SET0.testEvery
+                    : +o.settings.testEvery
                   : o.settings.tests != null && Number.isFinite(+o.settings.tests)
                     ? +o.settings.tests > 0
                       ? Math.round(7 / +o.settings.tests)
@@ -225,6 +229,8 @@ const AppState = (() => {
               date: o.plan.date,
               energy: ['low', 'medium', 'high'].includes(o.plan.energy) ? o.plan.energy : 'medium',
               test: !!o.plan.test,
+              /* the stage check of today, put in or left out by hand (otherwise the energy decides) */
+              ...(typeof o.plan.stage === 'boolean' ? { stage: o.plan.stage } : {}),
             }
           : null,
       plans: Array.isArray(o.plans) ? o.plans.map(normPlan).filter(Boolean) : [],
@@ -292,6 +298,11 @@ const AppState = (() => {
     Object.entries(p.energy && typeof p.energy === 'object' ? p.energy : {}).forEach(([d, e]) => {
       if (ok(d) && ['low', 'medium', 'high'].includes(e)) energy[d] = e;
     });
+    /* days with the stage check put in or left out by hand (Jeppesen track) */
+    const stage = {};
+    Object.entries(p.stage && typeof p.stage === 'object' ? p.stage : {}).forEach(([d, v]) => {
+      if (ok(d) && typeof v === 'boolean') stage[d] = v;
+    });
     const items = (Array.isArray(p.items) ? p.items : [])
       .filter(
         it =>
@@ -303,6 +314,7 @@ const AppState = (() => {
             it.kind === 'custom' ||
             it.kind === 'reflect' ||
             it.kind === 'notes' ||
+            it.kind === 'break' ||
             (it.kind === 'topic' && Number.isInteger(it.i) && TOPICS[it.i]))
       )
       .map(it => {
@@ -340,6 +352,8 @@ const AppState = (() => {
                   ])
               )
             );
+        /* the chapter a stage check is about */
+        if (it.kind === 'test' && Number.isInteger(it.ch) && it.ch > 0) o.ch = it.ch;
         if (it.custom) o.custom = true;
         if (it.check) o.check = true;
         if (it.check && Number.isFinite(+it.checkedAt) && +it.checkedAt > 0) o.checkedAt = +it.checkedAt;
@@ -354,6 +368,7 @@ const AppState = (() => {
       active: !!p.active,
       blocks,
       energy,
+      ...(Object.keys(stage).length ? { stage } : {}),
       items,
       created: +p.created || 0,
       updated: +p.updated || 0,

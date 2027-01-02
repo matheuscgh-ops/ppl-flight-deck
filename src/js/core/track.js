@@ -1,5 +1,5 @@
 /* ===== module Track (js/core/track.js) =====
-   public: TRACK, JEPP, JEPP_CHAPTERS, JEPP_SECTIONS, setTrack
+   public: TRACK, JEPP, JEPP_CHAPTERS, JEPP_SECTIONS, JEPP_ORDER, setTrack
    What the study is organised by. Two tracks, each with its own cards, history, plans and statistics:
      sportys    the 28 topics of the Sporty's question bank (the original app)
      jeppesen   the sections of the Jeppesen "FAA Airman Knowledge Private Pilot Test Guide" (10 chapters, 30 sections)
@@ -109,6 +109,9 @@ const Track = (() => {
     score: null,
     status: 'Todo',
   }));
-  return { TRACK, JEPP, JEPP_CHAPTERS, JEPP_SECTIONS, setTrack };
+  /* the order new sections are suggested in: the one of the study calendar (plano/index.html); what the calendar leaves out is last */
+  const JEPP_ORDER =
+    '6A 6B 6C 7B 7C 7D 2A 2B 2C 3A 3B 3C 4A 4B 4C 4D 5A 5B 5C 8A 8B 8C 9A 9B 9C 1C 10A 10B 1A 1B'.split(' ');
+  return { TRACK, JEPP, JEPP_CHAPTERS, JEPP_SECTIONS, JEPP_ORDER, setTrack };
 })();
-const { TRACK, JEPP, JEPP_CHAPTERS, JEPP_SECTIONS, setTrack } = Track;
+const { TRACK, JEPP, JEPP_CHAPTERS, JEPP_SECTIONS, JEPP_ORDER, setTrack } = Track;

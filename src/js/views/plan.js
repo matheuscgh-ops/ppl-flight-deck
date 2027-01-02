@@ -26,7 +26,7 @@ const PlanView = (() => {
       ? 'data-pt="1"'
       : it.kind === 'notes'
         ? `data-errs="1" data-cid="${esc(it.id)}"`
-        : it.kind === 'custom' || it.kind === 'reflect'
+        : it.kind === 'custom' || it.kind === 'reflect' || it.kind === 'break'
           ? `data-cid="${esc(it.id)}"`
           : `data-q="${it.i}"`;
   /* why a topic is suggested: the activity, then the main reasons — only what the data supports (a % of unknown
@@ -91,11 +91,15 @@ const PlanView = (() => {
       : t('en_' + energyMode);
     $('#planMiniMode').className = 'enpill ' + (fromPlan ? 'fromplan' : energyMode);
     $('#planMiniTot').textContent = `· ${P.total} q · ${fmtMin(P.minutes)}`;
+    /* a pending stage check is the highlighted first line, instead of a plain row */
+    const top = stageBanner(),
+      rows = top ? P.items.filter(x => x.kind !== 'test' || x.done) : P.items;
+    $('#stageTop').innerHTML = top;
     $('#sugg').innerHTML = P.items.length
-      ? P.items
+      ? rows
           .map(
             it =>
-              `<div class="qrow${it.done ? ' done' : ''}" ${rowAttr(it)} title="${esc(whyText(it, true) || t('reason_' + it.reason))}">${checkBtn(it)}<span class="qt">${it.start != null ? `<small class="qtime">${clockOf(it.start)}</small>` : ''}${esc(rowName(it))}${noteBtn(it)}${it.kind === 'topic' && asaShort(it.i) ? `<small class="qasa">${esc(asaShort(it.i))}</small>` : ''}${it.kind === 'topic' && !it.done && whyText(it) ? `<small class="qwhy">${esc(whyText(it))}</small>` : ''}</span><span class="pq">${it.n ? it.n + ' q' : it.kind === 'custom' || it.kind === 'reflect' || it.kind === 'notes' ? fmtMin(it.min) : ''}</span><span class="rchip ${it.reason}">${esc(t('rs_' + it.reason))}</span></div>`
+              `<div class="qrow${it.done ? ' done' : ''}" ${rowAttr(it)} title="${esc(whyText(it, true) || t('reason_' + it.reason))}">${checkBtn(it)}<span class="qt">${it.start != null ? `<small class="qtime">${clockOf(it.start)}</small>` : ''}${esc(rowName(it))}${noteBtn(it)}${it.kind === 'topic' && asaShort(it.i) ? `<small class="qasa">${esc(asaShort(it.i))}</small>` : ''}${it.kind === 'topic' && !it.done && whyText(it) ? `<small class="qwhy">${esc(whyText(it))}</small>` : ''}</span><span class="pq">${it.n ? it.n + ' q' : it.kind === 'custom' || it.kind === 'reflect' || it.kind === 'notes' || it.kind === 'break' ? fmtMin(it.min) : ''}</span><span class="rchip ${it.reason}">${esc(t('rs_' + it.reason))}</span></div>`
           )
           .join('')
       : `<div class="muted">${esc(t(fromPlan ? 'planRestDay' : 'allClear'))}</div>`;
@@ -103,6 +107,7 @@ const PlanView = (() => {
   /* the Plan tab: the week view, and today's energy when today comes from the suggestion */
   function renderPlanPage() {
     renderPlanWeek();
+    $('#stagePlan').innerHTML = stageBanner();
     const fromPlan = todayPlan().source !== 'suggested';
     $('#pwEnergy').hidden = fromPlan;
     if (fromPlan) return;

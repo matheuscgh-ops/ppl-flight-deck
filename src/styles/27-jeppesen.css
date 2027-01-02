@@ -531,3 +531,74 @@
   color: var(--ink);
   border-color: var(--line2);
 }
+
+/* ===== the pending stage check (today's list, Plan tab) and the breaks of a long block ===== */
+#stagePlan {
+  grid-column: 1 / -1;
+  flex: 1 1 100%;
+  order: 0;
+}
+#stagePlan:empty,
+#stageTop:empty {
+  display: none;
+}
+.stpend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 6px 0 8px;
+  padding: 10px 12px;
+  border: 1px solid #b07a1e;
+  border-left-width: 4px;
+  border-radius: 10px;
+  background: #3d2b14;
+  color: #ffd08a;
+}
+.stpend span {
+  flex: 1 1 240px;
+  min-width: 0;
+}
+.stpend b,
+.stpend small {
+  display: block;
+}
+.stpend small {
+  margin-top: 2px;
+  color: #e9d3ab;
+  font-size: 12px;
+}
+.stpend.off {
+  background: var(--panel2);
+  border-color: #7a5a22;
+}
+.ststale {
+  color: #ffd08a;
+}
+.wzstage {
+  border-radius: 999px;
+}
+.wzstage.on {
+  background: #3d2b14;
+  color: #ffd08a;
+  border-color: #b07a1e;
+}
+.r-break {
+  background: #1e2a2c;
+  color: #9fc7c4;
+}
+.r-stage {
+  background: #3d2b14;
+  color: #ffd08a;
+}
+.rchip.break {
+  background: #1e2a2c;
+  color: #9fc7c4;
+}
+.rchip.stage {
+  background: #3d2b14;
+  color: #ffd08a;
+}
+.pwlegend i.r-break {
+  border-left: 3px solid currentColor;
+}
