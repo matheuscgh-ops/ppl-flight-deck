@@ -38,7 +38,7 @@ const StageCheckView = (() => {
     const chs = stageChapters();
     if (scope && !chs.includes(scope)) scope = 0;
     const pool = stagePool(scope),
-      n = Math.min(size || 60, pool.length),
+      n = Math.min(size || suggested(), pool.length),
       saved = load(),
       m = stageMix(pool),
       seg = (list, cur, attr) =>
@@ -76,6 +76,8 @@ const StageCheckView = (() => {
       (stale ? `<p class="ststale">${esc(t('stStale').replace('{c}', stale.ch))}</p>` : '') +
       `<div class="mbtns"><button type="button" class="primary" id="stageGo">${esc(t(saved ? 'stResume' : 'stStart').replace('{n}', saved ? Object.keys(saved.ans).length + '/' + saved.ids.length : n))}</button>${saved ? `<button type="button" id="stageDrop">${esc(t('stDrop'))}</button>` : ''}</div>`;
   }
+  /* a chapter (chosen, or the only one studied) gets a light sample; everything covered, a full test */
+  const suggested = () => (scope || stageChapters().length === 1 ? CHAPTER_Q : 60);
   /* ch, n: the chapter and the size the plan asked for */
   function openStage(ch, n) {
     scope = ch && stageChapters().length > 1 ? ch : 0;
@@ -132,7 +134,7 @@ const StageCheckView = (() => {
   function begin() {
     run = load();
     if (!run) {
-      const list = stagePick(Math.min(size || 60, stagePool(scope).length), scope);
+      const list = stagePick(Math.min(size || suggested(), stagePool(scope).length), scope);
       run = { ids: list.map(q => q.id), perm: {}, ans: {}, flag: {}, k: 0, acc: 0, since: 0 };
       list.forEach(q => (run.perm[q.id] = [0, 1, 2].sort(() => Math.random() - 0.5)));
     }
