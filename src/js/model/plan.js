@@ -14,6 +14,9 @@ const PlanModel = (() => {
    difficulty_i = 2.0 calculation topics (E6B, cross-country, performance charts), 1.6 navigation / weather charts,
                   1.3 chart-reading topics, 0.8 plain recall, 1.0 everything else
    ease_i       = from spaced-repetition stability S: 1.15 (no data) … 0.75 (S ≥ 30 days) — well-known topics go faster
+   Jeppesen track: 60 questions an hour, so a concept question takes 1 minute, a chart 1.3–1.6 and a calculation 2
+   (the exam gives 2 minutes a question: 60 in 2 hours). A new section counts ×1.4: that is the measured time of a whole
+   section session (6C: 32 questions in 45 minutes).
    pace_i       = how long YOU take against these estimates (see "Your pace"); it changes durations only, never a score
    What goes in and in which order: Policy (the same rules as the plan with times and the weekly plan). */
   /* ================= EXAM PHASES (days left until the exam date) =================
@@ -30,7 +33,8 @@ const PlanModel = (() => {
     const d = diffDays(date || todayISO(), state.deadline);
     return d < 0 ? 'after' : d <= 1 ? 'lastday' : d <= 7 ? 'week' : d <= STRETCH_DAYS ? 'stretch' : 'normal';
   }
-  const DEF_SET = { minutes: 180, qph: 40, testEvery: 3, reviewMin: 1.5 };
+  const DEF_SET = DEF_SET0,
+    EASE_NEW = JEPP ? 1.4 : 1.15;
   const settings = () => {
     const o = state.settings || {},
       r = { ...DEF_SET, ...o };
@@ -71,7 +75,8 @@ const PlanModel = (() => {
     25: 0.8,
   };
   const diffOf = i => (JEPP ? TOPICS[i].diff : DIFF[i] || 1);
-  const easeOf = m => (!m || !m.reps.length ? 1.15 : Math.max(0.75, Math.min(1.15, 1.15 - 0.12 * Math.log2(1 + m.S))));
+  const easeOf = m =>
+    !m || !m.reps.length ? EASE_NEW : Math.max(0.75, Math.min(1.15, 1.15 - 0.12 * Math.log2(1 + m.S)));
   /* the estimates before your own pace is applied (what a pace observation is compared with) */
   const answerBase = (i, st, m) => (60 / st.qph) * diffOf(i) * easeOf(m);
   const reviewBase = (i, st, p) => (1 - p) * st.reviewMin * diffOf(i);
@@ -191,14 +196,15 @@ const PlanModel = (() => {
     const doneT = doneOn(asOf);
     /* the candidates and their values: Policy, the same as the plan with times */
     const minutesFor = (i, m, p) => minutesSplit(i, st, m, p),
+      tc = testCand(asOf, mode, st, true, { on: asOf === todayISO() ? planDay().stage : undefined, cap: st.minutes }),
       cands = topicCands(asOf, {
+        skipChapter: tc && !tc.done ? tc.ch : 0,
         mode,
         carry: carry ? new Set(carry) : null,
         done: doneT,
         minutesFor,
         withReview: true,
-      }),
-      tc = testCand(asOf, mode, st, true);
+      });
     if (tc) cands.unshift(tc);
     /* what you already did today keeps its place (and its minutes); the rest of the time goes by value per minute */
     const done = cands.filter(x => x.done),
@@ -271,6 +277,7 @@ const PlanModel = (() => {
   function setEnergy(m) {
     energyMode = m;
     state.plan = { ...planDay(), energy: m };
+    delete state.plan.stage; /* the energy decides again */
     save();
     renderPlanMini();
     if (!$('#viewPlan').hidden) renderPlanPage();

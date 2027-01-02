@@ -219,7 +219,15 @@ const Config = (() => {
     review: '#7158dc',
     move: ['#5f6b7e', '#2f7de1', '#c98200', '#16935e', '#7158dc'],
   };
-  const DEF_SET0 = { minutes: 180, qph: 40, testEvery: 3, reviewMin: 1.5 };
+  /* questions per hour: on the Jeppesen track 60, one minute for a concept question (see PlanModel: the exam gives two).
+     A general stage check every 7 days: the ones of each finished chapter come on top of it */
+  const DEF_SET0 = {
+    minutes: 180,
+    qph: JEPP ? 60 : 40,
+    testEvery: JEPP ? 7 : 3,
+    reviewMin: 1.5,
+    ...(JEPP ? { qphV: 2 } : {}),
+  };
   /* everything else in Settings, with the values the app always used (so nothing changes until you change it) */
   const PREF_DEF = {
     goal: 85, // target score (%), drawn as the goal line and used for the "chance of reaching your goal"

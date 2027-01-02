@@ -184,6 +184,57 @@ with sync_playwright() as p:
     o = ev("normalize(JSON.parse(JSON.stringify(state)))"); check('it survives saving, sync and backup', o['tests'][0]['stage'] and o['exams'][0]['stage'] and o['tests'][0]['cover'] > 0)
     c.close()
 
+    # ---------- the pending stage check in the plan, the order of new sections, breaks ----------
+    c = b.new_context(viewport={'width': 1440, 'height': 900}, timezone_id='America/Los_Angeles'); pg = page(c); ev = pg.evaluate; pg.goto(BASE + 'index.html'); pg.wait_for_timeout(350)
+    ev("""(()=>{const T=todayISO(),six=TOPICS.map((x,i)=>i).filter(i=>TOPICS[i].chapter===6);state.tests=[];state.exams=[];state.qlog=[];state.plans=[];state.plan=null;state.paces=[];
+      state.events=state.events.filter(e=>six.includes(e.topic)).map(e=>({...e,date:addDays(T,-3)}));state.notes=state.notes.filter(n=>six.includes(n.topic));
+      TOPICS.forEach((_,i)=>{if(!six.includes(i)){state.statuses[i]='Todo';state.scores[i]=null}});state.deadline=addDays(T,70);state.lang='en';save();render()})()""")
+    PACK = lambda r, m='medium', on='undefined': ev(f"packDay(todayISO(),{r},'{m}',{on}).map(x=>({{k:x.kind,s:x.start,min:x.min,n:x.n,ch:x.ch||0,c:x.i==null?'':TOPICS[x.i].code,r:x.reason}}))")
+    fits = lambda d, r: all(any(a <= x['s'] and x['s'] + x['min'] <= z for a, z in r) for x in d) and all(x['s'] + x['min'] <= y['s'] for x, y in zip(d, d[1:]))
+    check('a finished chapter has a pending stage check', ev("stagePending().map(x=>[x.ch,x.n])") == [[6, 60]])
+    R3 = [[1155, 1215], [1230, 1290], [1305, 1365]]; d = PACK(R3)
+    check('it opens the day, fills the 1-hour block, and the review of its misses opens the next one', (d[0]['k'], d[0]['ch'], d[0]['n'], d[0]['min']) == ('test', 6, 60, 60) and d[1]['k'] == 'reflect' and d[1]['s'] == 1230 and fits(d, R3), d)
+    check('its chapter is not reviewed again that day, and the new section is the next of the calendar', [x['c'] for x in d if x['k'] == 'topic'] and {x['c'] for x in d if x['k'] == 'topic'} == {'7B'}, d)
+    sizes = [next((x['n'] for x in PACK([[1155, 1155 + m]]) if x['k'] == 'test'), 0) for m in (90, 60, 30)]
+    check('it shrinks to what fits with its review in the only block', sizes == [60, 45, 20], sizes)
+    low, off, lowon = PACK(R3, 'low'), PACK(R3, 'high', 'false'), PACK(R3, 'low', 'true')
+    check('low energy or your own choice leaves it out and the reviews due come back; you can also put it in', not any(x['k'] == 'test' for x in low + off) and {'6A', '6B'} <= {x['c'] for x in off} and lowon[0]['k'] == 'test')
+    R1 = [[1155, 1335]]; d = PACK(R1, 'high')
+    gaps = [x for x in d if x['k'] == 'break']
+    check('a 3-hour block gets breaks between items, none inside the test nor at the end', d[0]['min'] == 60 and len(gaps) == 2 and all(x['min'] == 10 for x in gaps) and d[-1]['k'] != 'break' and fits(d, R1), d)
+    check('no break up to 1 h 30, and the error notes are read once a day', not any(x['k'] == 'break' for x in PACK([[1155, 1245]], 'high', 'false')) and sum(x['k'] == 'notes' for x in off) == 1)
+    wk = ev("""(()=>{const T=todayISO(),b={};for(let k=0;k<9;k++)b[addDays(T,k)]=[[1140,1200],[1210,1270]];const o=suggestDays(Object.keys(b),b,{});
+      return Object.values(o).map(l=>l.map(x=>({k:x.kind,ch:x.ch||0,c:x.i==null?'':TOPICS[x.i].code,r:x.reason,n:x.n})))})()""")
+    news = []; [news.append(x['c']) for l in wk for x in l if x['r'] == 'new' and x['c'] not in news]; order = ev("JEPP_ORDER.slice(3)"); tests = [(k, x['ch']) for k, l in enumerate(wk) for x in l if x['k'] == 'test' and x['ch']]
+    last7 = max(k for k, l in enumerate(wk) for x in l if x['c'] in ('7B', '7C', '7D') and x['r'] == 'new')
+    check('over a week new sections keep the order of the calendar', news == order[:len(news)] and len(news) >= 4, news)
+    check('chapter 7, finished during that week, gets its stage check first thing the next day, once', tests[:2] == [(0, 6), (last7 + 1, 7)] and wk[last7 + 1][0]['k'] == 'test' and len({x[1] for x in tests}) == len(tests), (tests, last7))
+    check('1 minute a concept question, 1.6 weather reports, 2 calculations and never more; a new section ×1.4', ev("[stagePerQ(6),stagePerQ(8),settings().qph,easeOf(null)]") == [1, 2, 60, 1.4] and near(ev("minutesSplit(TOPICS.findIndex(x=>x.code==='7B'),settings(),null,.5).answer"), 2.24))
+    check('the old defaults are replaced once; 40 chosen later stays', ev("[normalize({...JSON.parse(JSON.stringify(state)),settings:{minutes:180,qph:40,testEvery:3}}).settings,normalize({...JSON.parse(JSON.stringify(state)),settings:{minutes:180,qph:40,testEvery:3,qphV:2}}).settings].map(s=>[s.qph,s.testEvery])") == [[60, 7], [40, 3]])
+    ev("goView('dash')"); pg.wait_for_timeout(100)
+    check("it is highlighted on top of today's list and of the Plan tab, not repeated as a row", ev("$('#stageTop .stpend b').textContent").endswith('Chapter 6') and ev("document.querySelectorAll('#stagePlan .stpend,#sugg [data-pt]').length") in (0, 1) and ev("document.querySelectorAll('#sugg [data-pt]').length") == 0)
+    pg.set_viewport_size({'width': 390, 'height': 844}); ev("goView('plan')"); pg.wait_for_timeout(150)
+    check('on a phone the card on the Plan tab has the full width', ev("$('#stagePlan .stpend').offsetWidth/$('#pwWeekBox').clientWidth") > 0.9); pg.set_viewport_size({'width': 1440, 'height': 900}); ev("goView('dash')"); pg.wait_for_timeout(150)
+    pg.click('#stageTop [data-stday="0"]'); pg.wait_for_timeout(100)
+    check('"Not today" takes it out of the plan but not off the list; a reload remembers', ev("todayPlan().items.some(x=>x.kind==='test')") is False and pg.is_visible('#stageTop .stpend.off') and (pg.reload() or pg.wait_for_timeout(300) or True) and pg.is_visible('#stageTop .stpend.off'))
+    pg.click('#stageTop [data-stday="1"]'); pg.wait_for_timeout(100); check('and it can be put back', ev("todayPlan().items[0].kind") == 'test')
+    ev("(()=>{const T=todayISO(),n=Math.ceil(nowMinutes()/15)*15,b={[T]:[[n,n+120]]};state.plans=[{id:'P',type:'daily',name:'',start:T,active:true,blocks:b,energy:{},items:suggestDays([T],b,{})[T],created:1,updated:1}];save();render()})()")
+    a0 = ev("todayPlan().items[0].kind"); pg.click('#stageTop [data-stday="0"]'); pg.wait_for_timeout(150); a1 = ev("[todayPlan().items.some(x=>x.kind==='test'),state.plans[0].stage[todayISO()],normalize(JSON.parse(JSON.stringify(state))).plans[0].stage[todayISO()],todayPlan().items.length>0]")
+    check('with a saved plan, today is planned again without it', a0 == 'test' and a1 == [False, False, False, True], (a0, a1))
+    pg.click('#stageTop [data-stday="1"]'); pg.wait_for_timeout(150); check('and with it again', ev("todayPlan().items.some(x=>x.kind==='test'&&x.ch===6)"))
+    ev("localStorage.setItem(STORE+'-stage',JSON.stringify({ids:JEPP_QUESTIONS.filter(q=>q.section==='6B').slice(0,10).map(q=>q.id),perm:{},ans:{},flag:{},k:0,acc:0}))"); pg.click('#stageTop [data-stgo]'); pg.wait_for_timeout(100)
+    check('a test in progress that misses a section of the chapter says so; no size is offered twice', pg.is_visible('.ststale') and ev("(()=>{const l=[...document.querySelectorAll('#stageCard [data-sz]')].map(x=>x.dataset.sz);return new Set(l).size===l.length})()"))
+    ev("localStorage.removeItem(STORE+'-stage')")
+    ev("(()=>{const r=stageRecord(stagePick(60,6).map(q=>({q:q.id,ok:true})),60);state.tests=[r.test];state.exams=[r.exam];state.qlog=r.qlog;save();render()})()")
+    check('done: no longer pending, and its block is done', ev("stagePending().length") == 0 and not pg.is_visible('.stpend') and ev("todayPlan().items.filter(x=>x.kind==='test').every(x=>x.done)"))
+    ev("(()=>{state.events.push({id:'rv',date:addDays(todayISO(),0),topic:TOPICS.findIndex(x=>x.code==='6B'),kind:'review',score:90,from:null,to:null,partial:false,demo:false});save();render()})()")
+    check('reviewing a section later does not ask for another one', ev("stagePending().length") == 0)
+    ev("(()=>{state.tests=[];state.exams=[];state.qlog=[];state.plans=[];state.plan=null;save();render();openWizard({mode:'edit',plan:{id:'Q',type:'daily',name:'',start:todayISO(),active:false,blocks:{[todayISO()]:[[1380,1410],[1415,1535]]},energy:{},items:[]}})})()"); pg.wait_for_timeout(100)
+    tip = ev("$('.wztips').textContent"); check('the time step says how long to reserve and what fits in the first block', '60 questions' in tip and '30 questions' in tip, tip)
+    pg.click('#wzNext'); pg.wait_for_timeout(100); w0 = ev("document.querySelectorAll('#wzBody .wzit.r-test').length"); pg.click('[data-wzst]'); pg.wait_for_timeout(100); w1 = ev("document.querySelectorAll('#wzBody .wzit.r-test').length"); pg.click('[data-wzst]'); pg.wait_for_timeout(100)
+    check('the topics step has a stage check button per day', [w0, w1, ev("document.querySelectorAll('#wzBody .wzit.r-test').length")] == [1, 0, 1], (w0, w1))
+    c.close()
+
     # ---------- sync: one private Gist, a file per track ----------
     gist = {'files': {}, 'patches': []}
     def gh(r):

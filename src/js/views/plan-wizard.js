@@ -46,6 +46,7 @@ const PlanWizard = (() => {
       blocks: {},
       items: [],
       energy: {},
+      stage: {},
       active: base && mode !== 'copy' ? base.active : false,
       hist: [],
       fut: [],
@@ -60,6 +61,7 @@ const PlanWizard = (() => {
       const shift = mode === 'copy' ? 7 : 0;
       Object.entries(base.blocks || {}).forEach(([d, rs]) => (W.blocks[addDays(d, shift)] = rs.map(r => r.slice())));
       Object.entries(base.energy || {}).forEach(([d, e]) => (W.energy[addDays(d, shift)] = e));
+      Object.entries(base.stage || {}).forEach(([d, v]) => (W.stage[addDays(d, shift)] = v));
       if (mode === 'copy') days().forEach(d => W.changed.add(d));
       else W.items = (base.items || []).map(it => ({ ...it }));
     }
@@ -128,19 +130,33 @@ const PlanWizard = (() => {
     const tips = [];
     days().forEach(d =>
       (W.blocks[d] || []).forEach(([s, e]) => {
-        if (e - s > 120) tips.push(t('wzTipLong').replace('{d}', longDay(d)).replace('{t}', clockOf(s)));
+        if (e - s > 120 && !JEPP) tips.push(t('wzTipLong').replace('{d}', longDay(d)).replace('{t}', clockOf(s)));
         else if (e - s < 30) tips.push(t('wzTipShort').replace('{d}', longDay(d)).replace('{t}', clockOf(s)));
       })
     );
     return tips.slice(0, 3);
   }
+  /* a pending stage check: how long to reserve, and what fits in the blocks you marked */
+  function stageTip() {
+    const p = JEPP && stagePending()[0],
+      d = days().find(x => x >= todayISO() && rangesTotal(W.blocks[x]));
+    if (!p) return [];
+    const min = Math.ceil((p.n * stagePerQ(p.ch)) / 15) * 15,
+      base = t('stTip').replace('{c}', p.ch).replace('{n}', p.n).replace('{t}', fmtMin(min));
+    if (!d) return [base];
+    /* what the planner would really place, with room for the review of the misses */
+    const it = packDay(d, W.blocks[d], W.energy[d] || 'medium', true).find(x => x.kind === 'test');
+    return [base + ' ' + (it ? t('stTipFits').replace('{n}', it.n) : t('stTipNo'))];
+  }
+  /* is the stage check in for that day: your choice, otherwise the energy */
+  const stageOnDay = d => W.stage[d] ?? energyOf(W.energy[d] || 'medium').test;
   function stepBlocks() {
     const ds = days(),
       phone = phoneMQ.matches,
       shown = phone ? [ds[W.dayIdx]] : ds,
       cur = currentDay();
     const tools = `<div class="wztools"><button type="button" id="wzUndo" ${W.hist.length ? '' : 'disabled'}>↶ ${esc(t('undo'))}</button><button type="button" id="wzRedo" ${W.fut.length ? '' : 'disabled'}>↷ ${esc(t('redo'))}</button><button type="button" id="wzClear" ${rangesTotal(W.blocks[cur]) ? '' : 'disabled'}>${esc(t('wzClear').replace('{d}', longDay(cur)))}</button>${W.type === 'weekly' ? `<button type="button" id="wzCopy" ${rangesTotal(W.blocks[cur]) ? '' : 'disabled'}>${esc(t('wzCopyDay').replace('{d}', longDay(cur)))}</button>` : ''}<span class="wztotal">${esc(t('wzTotal'))} <b>${fmtMin(totalBlocked())}</b></span></div>`;
-    const tips = blockTips();
+    const tips = [...stageTip(), ...blockTips()];
     return `<p class="wzhint">${esc(t(matchMedia('(hover:none)').matches ? 'wzHintTouch' : 'wzHintMouse'))}</p>${tools}${phone && ds.length > 1 ? stripHTML(ds, W.dayIdx, 'data-wzd', W.blocks) : ''}<div id="wzGrid">${gridHTML(shown, { blocks: W.blocks }, 'select', { anchor: W.anchor })}</div>${tips.length ? `<div class="wztips">${tips.map(x => `<span>${esc(x)}</span>`).join('')}</div>` : ''}`;
   }
 
@@ -156,7 +172,7 @@ const PlanWizard = (() => {
     );
     if (!todo.length) return;
     W.items = W.items.filter(it => !todo.includes(it.date));
-    const out = suggestDays(todo, W.blocks, Object.fromEntries(ds.map(d => [d, W.energy[d] || 'medium'])));
+    const out = suggestDays(todo, W.blocks, Object.fromEntries(ds.map(d => [d, W.energy[d] || 'medium'])), W.stage);
     Object.values(out).forEach(list => W.items.push(...list));
     W.changed.clear();
   }
@@ -228,7 +244,7 @@ const PlanWizard = (() => {
             past = d < todayISO(),
             en = W.energy[d] || 'medium',
             dayItems = W.items.filter(it => it.date === d);
-          const head = `<div class="wzdh"><b>${esc(longDay(d))}</b><span>${fmtMin(rangesTotal(rs))} ${esc(t('wzBlocked'))} · ${fmtMin(dayItems.reduce((a, it) => a + it.min, 0))} ${esc(t('wzPlannedLow'))}</span>${past ? '' : `<div class="seg wzen" data-wzen="${d}">${ENERGIES.map(m => `<button type="button" data-en="${m}" class="${m === en ? 'on' : ''}">${esc(t('en_' + m))}</button>`).join('')}</div>`}</div>`;
+          const head = `<div class="wzdh"><b>${esc(longDay(d))}</b><span>${fmtMin(rangesTotal(rs))} ${esc(t('wzBlocked'))} · ${fmtMin(dayItems.reduce((a, it) => a + it.min, 0))} ${esc(t('wzPlannedLow'))}</span>${past ? '' : `<div class="seg wzen" data-wzen="${d}">${ENERGIES.map(m => `<button type="button" data-en="${m}" class="${m === en ? 'on' : ''}">${esc(t('en_' + m))}</button>`).join('')}</div>${JEPP && testSize() >= 10 ? `<button type="button" class="wzstage${stageOnDay(d) ? ' on' : ''}" data-wzst="${d}" aria-pressed="${stageOnDay(d)}">${stageOnDay(d) ? '✓ ' : ''}${esc(t('practiceTest'))}</button>` : ''}`}</div>`;
           const blocks = rs
             .map(([s, e]) => {
               const its = dayItems.filter(it => it.start >= s && it.start < e).sort((a, b) => a.start - b.start),
@@ -239,16 +255,17 @@ const PlanWizard = (() => {
                 const r = it.kind === 'test' ? 'test' : it.reason || 'custom';
                 /* the review of a topic's misses sits right under it, as part of that topic */
                 const child = it.kind === 'reflect' && it.of && its.some(x => x.id === it.of);
-                const minutesOnly = it.kind === 'custom' || it.kind === 'reflect' || it.kind === 'notes',
+                const minutesOnly =
+                    it.kind === 'custom' || it.kind === 'reflect' || it.kind === 'notes' || it.kind === 'break',
                   sub = child
                     ? t('reflectMisses').replace('{n}', it.parts[0].m)
                     : it.kind === 'reflect'
                       ? reflectDetail(it)
-                      : it.kind === 'notes'
-                        ? t('reason_notes')
+                      : it.kind === 'notes' || it.kind === 'break'
+                        ? t('reason_' + it.kind)
                         : t('rs_' + r) + (it.kind === 'custom' ? '' : ' · ' + t('wzGoal'));
                 /* drag the card (or its grip on touch screens) to move it; click or tap it to edit */
-                const editable = !past && it.kind !== 'reflect' && it.kind !== 'notes';
+                const editable = !past && it.kind !== 'reflect' && it.kind !== 'notes' && it.kind !== 'break';
                 return `<div class="wzit r-${r}${child ? ' child' : ''}${editable ? ' editable' : ''}" data-wid="${esc(it.id)}"${editable ? ` role="button" tabindex="0" aria-label="${esc(t('pwEdit') + ': ' + itemName(it))}"` : ''}><span class="wzt">${child || past ? '' : `<span class="wzgrip" aria-hidden="true">⠿</span>`}${clockOf(it.start)}</span><span class="wzn">${esc(itemName(it))}${it.kind === 'topic' ? notesBadge(it.i) : ''}<small>${esc(sub)}</small></span><span class="wzq">${minutesOnly ? '' : it.n + ' q · '}${fmtMin(it.min)}</span><span class="wzacts">${past ? '' : `<button type="button" data-wact="del" aria-label="${esc(t('del'))}">×</button>`}</span></div>`;
               };
               const rows = groupsOf(its)
@@ -291,6 +308,7 @@ const PlanWizard = (() => {
       if (rangesTotal(W.blocks[d])) blocks[d] = W.blocks[d];
       if (W.energy[d] && W.energy[d] !== 'medium') energy[d] = W.energy[d];
     });
+    const stage = Object.fromEntries(Object.entries(W.stage).filter(([d]) => ds.includes(d)));
     return {
       id: W.id,
       type: W.type,
@@ -299,6 +317,7 @@ const PlanWizard = (() => {
       active: W.active,
       blocks,
       energy,
+      ...(Object.keys(stage).length ? { stage } : {}),
       items: W.items.filter(it => ds.includes(it.date)).map(({ ord, ...it }) => it),
       created: Date.now(),
     };
@@ -645,10 +664,19 @@ const PlanWizard = (() => {
       prepareTopics(true);
       return renderWizard();
     }
+    const sb = tgt.closest('[data-wzst]');
+    if (sb) {
+      const d = sb.dataset.wzst;
+      W.stage[d] = !stageOnDay(d);
+      W.changed.add(d);
+      prepareTopics(false);
+      return renderWizard();
+    }
     const en = tgt.closest('[data-wzen] [data-en]');
     if (en) {
       const d = en.closest('[data-wzen]').dataset.wzen;
       W.energy[d] = en.dataset.en;
+      delete W.stage[d]; /* the energy decides again */
       W.changed.add(d);
       prepareTopics(false);
       return renderWizard();
