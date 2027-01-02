@@ -34,4 +34,13 @@ const JEPP_LOG = [
     missed: { '6-58': 'B', '6-68': 'B' },
     status: 'Very Comfortable',
   },
+  {
+    id: 'jp:2027-01-01:7B',
+    date: '2027-01-01',
+    section: '7B',
+    asked: '7-1/7-31',
+    /* 7-26 is ticked on the sheet, but the letter written is C and the printed key says B: a miss */
+    missed: { '7-12': 'A', '7-18': 'C', '7-26': 'C', '7-28': 'A' },
+    status: 'Very Comfortable',
+  },
 ];
