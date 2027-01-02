@@ -8,7 +8,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap">
 <style>
 :root{color-scheme:light dark;--ink:light-dark(#0b2038,#eef5fc);--cell:light-dark(#ffffff,#13263c);--sky:light-dark(#4db2f2,#0d3a63);--sky2:light-dark(#ffd2a6,#7a4a52);--ground:light-dark(#3c4552,#1d2530);
---study:light-dark(#0f5fb0,#7cc0ff);--gym:light-dark(#c93c00,#ff9a66);--run:light-dark(#0a7a6c,#5fd8c6);--rest:light-dark(#8a6100,#ffd35c);--exam:#d93a00;
+--study:light-dark(#0f5fb0,#7cc0ff);--gym:light-dark(#c93c00,#ff9a66);--run:light-dark(#0a7a6c,#5fd8c6);--rest:light-dark(#8a6100,#ffd35c);--exam:#d93a00;--stage:light-dark(#6a35b8,#cdb0ff);
 --b2:light-dark(#ffbd8a,#5d3527);--b3:light-dark(#6cc0f5,#12466f);--b5:light-dark(#ffd866,#57430c)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -16,8 +16,14 @@ body{margin:0;background:var(--sky);color:var(--ink);font:16px/1.5 Outfit,system
 h1,h2,p{margin:0}h1{font-size:clamp(34px,6vw,52px);line-height:1.05;font-weight:700}h2{font-size:28px;line-height:1.1;font-weight:700}
 .band{padding:32px max(16px,calc((100vw - 1040px)/2))}
 svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
-.study{color:var(--study)}.gym{color:var(--gym)}.run{color:var(--run)}.rest,.off,.sleep{color:var(--rest)}.sim,.exam{color:light-dark(#d93a00,#ff8a5c)}
+.study{color:var(--study)}.gym{color:var(--gym)}.run{color:var(--run)}.rest,.off,.sleep{color:var(--rest)}.stage{color:var(--stage)}.sim,.exam{color:light-dark(#d93a00,#ff8a5c)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* the sky of the header follows the phase of the flight */
+:root[data-ph="0"]{--sky:light-dark(#9db9e6,#1b2747);--sky2:light-dark(#ffd2a6,#7a4a52)}
+:root[data-ph="1"]{--sky:light-dark(#79c1f4,#23406a);--sky2:light-dark(#ffae73,#8a4a2c)}
+:root[data-ph="2"]{--sky:light-dark(#4db2f2,#0d3a63);--sky2:light-dark(#d3eefe,#1d5f92)}
+:root[data-ph="3"]{--sky:light-dark(#62abed,#071d3a);--sky2:light-dark(#bfe0fb,#12477f)}
+:root[data-ph="4"]{--sky:light-dark(#ffc24d,#4a3408);--sky2:light-dark(#ffe9b0,#7a5717)}
 </style>
 </head>
 <body>
@@ -29,6 +35,7 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke
 <symbol id="sleep" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/></symbol>
 <symbol id="admin" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6zM9 11h7M9 15h7"/></symbol>
 <symbol id="sim" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M10 2h4"/></symbol>
+<symbol id="stage" viewBox="0 0 24 24"><path d="M9 4H6v17h12V4h-3M9 3h6v3H9zM9 14l2 2 4-5"/></symbol>
 <symbol id="off" viewBox="0 0 24 24"><path d="M12 21c0-5 0-8 1-11M13 10c-2-4-6-4-9-1 4-1 6 0 9 1zM13 10c0-4 3-6 7-5-3 1-5 2-7 5zM13 10c3-1 6 1 7 5-2-3-4-4-7-5zM6 21h12"/></symbol>
 <symbol id="exam" viewBox="0 0 24 24"><path d="M12 2c1 0 1.500 1.500 1.500 3v4L22 14v2l-8.500-2.500V18l2.500 2v1.500L12 20.500 8 21.500V20l2.500-2v-4.500L2 16v-2l8.500-5V5c0-1.500.5-3 1.500-3z" fill="currentColor"/></symbol>
 <symbol id="ride" viewBox="0 0 24 24"><circle cx="5.500" cy="16" r="3.500"/><circle cx="18.500" cy="16" r="3.500"/><path d="M5.500 16l4-7h6l3 7M9.500 9l3 7h-7M15.500 9l-3 7M14 6h2.500"/></symbol>
@@ -61,7 +68,14 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke
 <style>
 .key{background:var(--ground);color:#fff;padding-block:18px}
 .key ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px 18px}.key li{display:flex;gap:7px;align-items:center;font-size:15px}
-.key p{margin-bottom:10px;font-weight:500}
+.key p{margin:18px 0 10px;font-weight:500}.key li svg.i{width:28px;height:28px;padding:4px;border-radius:8px;background:light-dark(#fff,#13263c)}.key .admin{color:var(--ink)}
+.ph{display:grid;grid-template-columns:minmax(0,2.2fr) minmax(74px,3.9fr) minmax(0,4.2fr) minmax(0,4.6fr) minmax(58px,3fr);gap:5px}
+.ph button{appearance:none;border:0;background:none;color:#fff;font:600 13px/1.25 Outfit,system-ui,sans-serif;text-align:start;padding:0;min-height:52px;cursor:pointer;display:flex;flex-direction:column;gap:6px}
+.ph i{position:relative;display:block;width:100%;height:14px;border-radius:7px;background:var(--c);opacity:.38}.ph .past i,.ph .here i{opacity:1}
+.ph .here i{background:linear-gradient(90deg,var(--c) var(--at),color-mix(in srgb,var(--c) 38%,#3c4552) var(--at))}
+.ph .here i::after{content:"";position:absolute;left:clamp(0px,calc(var(--at) - 10px),calc(100% - 20px));top:-3px;width:20px;height:20px;border-radius:50%;background:#d93a00;border:3px solid #fff;box-sizing:border-box}
+.ph .here{text-decoration:underline;text-underline-offset:3px}.ph button:focus-visible{outline:3px solid #ffd866;outline-offset:3px;border-radius:6px}
+.wh{display:inline-block;vertical-align:middle;margin-left:10px;padding:3px 12px;border-radius:14px;background:#d93a00;color:#fff;font-size:14px;line-height:1.5;font-weight:600}
 section h2+p{margin:6px 0 16px;max-width:42em}
 section h2 small{display:block;font-size:16px;font-weight:500;margin-bottom:4px}
 .p1{background:var(--ground);color:#fff;padding-top:14px}.p2{background:var(--b2)}.p3{background:var(--b3)}.p4{background:light-dark(#1261ad,#0a2647);color:#fff}.p5{background:var(--b5)}
@@ -75,7 +89,7 @@ section h2 small{display:block;font-size:16px;font-weight:500;margin-bottom:4px}
 .d .hit svg.i{background:#0b7d46;color:#fff;border-radius:6px;padding:2px}.d.past .ic:has(.hit){opacity:1}.det .check{color:light-dark(#0a6b3c,#7fe0ae)}
 .ok{position:absolute;top:-5px;right:-4px;width:20px;height:20px;border-radius:50%;background:#0b7d46;color:#fff;display:none;place-items:center}.ok svg.i{width:13px;height:13px;stroke-width:3.5}.d.done .ok{display:grid}.d.past.done{background:light-dark(#d3efdf,#173f2c)}.d.past.done b{text-decoration:none}
 #mark{margin-top:14px;min-height:44px;padding:8px 18px;border:2px solid #0b7d46;border-radius:22px;background:none;color:light-dark(#0a6b3c,#7fe0ae);font:600 16px Outfit,system-ui,sans-serif;cursor:pointer}#mark[aria-pressed=true]{background:#0b7d46;color:#fff}#mark:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
-.d.free{background:light-dark(#fff1bd,#4a3b10)}
+.d.free{background:light-dark(#fff1bd,#4a3b10)}.d.chk:not(.past){background:light-dark(#eadcff,#3a2760)}.d.tst:not(.past){background:light-dark(#ffdccf,#5a2616)}
 .d.big{background:var(--exam);color:#fff}.d.big .exam{color:#fff}
 .d.now{box-shadow:0 0 0 3px var(--exam)}.d.on{outline:3px solid var(--ink);outline-offset:-3px}.p1 .d.on,.p4 .d.on{outline-color:#6cc0f5}
 .d:focus-visible{outline:3px solid #ffd866;outline-offset:2px}
@@ -84,11 +98,11 @@ section h2 small{display:block;font-size:16px;font-weight:500;margin-bottom:4px}
 @media(min-width:700px){.d{min-height:92px}svg.i{width:24px;height:24px}.wk{gap:8px;margin-bottom:8px}}
 @media(min-width:1000px){.d{min-height:104px;padding:10px}.d .ic{flex-direction:column;gap:4px}.d .ic span{display:flex;gap:6px;align-items:center;font-size:15px}.d .nm{display:inline;color:var(--ink)}.d.big .nm{color:#fff}}
 </style>
-<div class="band key"><p>Toque num dia para ver o que cabe nele e marcar como feito.</p><ul id="key"></ul></div>
+<div class="band key"><nav class="ph" id="ph" aria-label="Fases do voo"></nav><p>Toque num dia para ver o que cabe nele e marcar como feito.</p><ul id="key"></ul></div>
 <main>
-<section class="band p1"><h2><small>28 dez a 3 jan</small>Táxi</h2><p>Só trabalho e sono. Se der vontade, siga a Parte III do livro no seu ritmo.</p><div data-p="0"></div></section>
-<section class="band p2"><h2><small>4 a 17 jan</small>Decolagem</h2><p>4 dias de estudo, de 45 a 60 min, e 2 treinos leves por semana.</p><div data-p="1"></div></section>
-<section class="band p3"><h2><small>18 jan a 14 fev</small>Subida</h2><p>5 dias de estudo e 3 treinos por semana. Simulado a cada 2 semanas.</p><div data-p="2"></div></section>
+<section class="band p1"><h2><small>28 dez a 3 jan</small>Táxi</h2><p>Era só trabalho e sono, mas o capítulo 6 inteiro e a 7B já foram.</p><div data-p="0"></div></section>
+<section class="band p2"><h2><small>4 a 17 jan</small>Decolagem</h2><p>4 dias de estudo, cerca de 1h cada, e 2 treinos leves por semana.</p><div data-p="1"></div></section>
+<section class="band p3"><h2><small>18 jan a 14 fev</small>Subida</h2><p>5 dias de estudo e 3 treinos por semana. Cada capítulo termina com um stage check, e há um simulado a cada 2 semanas.</p><div data-p="2"></div></section>
 <section class="band p4"><h2><small>15 fev a 12 mar</small>Cruzeiro e pouso</h2><p>Últimos capítulos, simulados e pontos fracos. Os 3 treinos ficam, sem aumentar. A última semana é leve.</p><div data-p="3"></div></section>
 <section class="band p5"><h2><small>13 a 28 mar</small>No pátio</h2><p>Primeiro a folga. Só depois a rotina completa: 3 de academia e 2 de corrida.</p><div data-p="4"></div></section>
 </main>
@@ -119,17 +133,17 @@ section h2 small{display:block;font-size:16px;font-weight:500;margin-bottom:4px}
 <script>
 {
 const $=s=>document.querySelector(s),ic=k=>`<svg class="i ${k}" aria-hidden="true"><use href="#${k}"/></svg>`;
-const N={study:'Estudo',gym:'Academia',run:'Corrida',rest:'Livre',admin:'Burocracia',sim:'Simulado',sleep:'Sono',off:'Folga',exam:'Prova'};
-$('#key').innerHTML=Object.keys(N).map(k=>`<li>${ic(k).replace(`i ${k}`,'i')}${N[k]}</li>`).join('');
-const T={study:'Estudo de 45 a 60 min.',gym:'Academia, sem buscar recorde.',run:'Corrida leve, em ritmo de conversa.',rest:'Dia livre, sem meta. Mercado, passeio ou nada.',admin:'1h para as burocracias. Acabou a hora, acabou o assunto.',sim:'Simulado completo, com tempo marcado. Depois, revise só o que errou.',sleep:'Só trabalho e dormir bem. Se der vontade, continue a Parte III.',off:'Folga de verdade.',exam:'Dia da prova. Chegue descansado e pouse.'};
+const N={study:'Estudo',gym:'Academia',run:'Corrida',rest:'Livre',admin:'Burocracia',stage:'Stage check',sim:'Simulado',sleep:'Sono',off:'Folga',exam:'Prova'};
+$('#key').innerHTML=Object.keys(N).map(k=>`<li>${ic(k)}${N[k]}</li>`).join('');
+const T={study:'Estudo, cerca de 1h.',stage:'Stage check do capítulo, 30 questões no PPL Progress. Uns 45 min com a revisão dos erros.',gym:'Academia, sem buscar recorde.',run:'Corrida leve, em ritmo de conversa.',rest:'Dia livre, sem meta. Mercado, passeio ou nada.',admin:'1h para as burocracias. Acabou a hora, acabou o assunto.',sim:'Simulado completo, 60 questões no PPL Progress, com tempo marcado. Depois, revise só o que errou.',sleep:'Só trabalho e dormir bem. Estudar é opcional.',off:'Folga de verdade.',exam:'Dia da prova. Chegue descansado e pouse.'};
 const W1=['study','gym','study','study','run admin','rest','study'],W2=['study','gym study','study','gym study','run admin','rest','study'],WS=[...W2.slice(0,6),'sim'];
 const weeks=[
 [0,'',['sleep','sleep','sleep admin','sleep','rest','rest','rest']],
-[1,'Parte III: 6C e capítulo 7',W1],[1,'Parte I: capítulo 2, sistemas do avião',W1],
+[1,'Parte III: capítulo 7, e começo da Parte I',W1],[1,'Parte I: capítulo 2, sistemas do avião',W1],
 [2,'Parte I: capítulo 3, aerodinâmica',W2],[2,'Parte II: capítulo 4, aeroportos, cartas e espaço aéreo',WS],[2,'Parte II: capítulo 5, ATC e rádio',W2],[2,'Parte IV: capítulo 8, performance e E6B',WS],
 [3,'Parte IV: capítulo 9, navegação',WS],[3,'Parte V: fatores humanos e cross-country',WS],[3,'Reserva: atrasos do livro e pontos fracos',WS],[3,'Semana da prova: revisão leve',['study','gym','study','rest','exam','off','off']],
 [4,'Folga',Array(7).fill('off')],[4,'Rotina completa',['gym','run','gym','run','gym','rest','rest']]];
-const X={'2026-12-30':{admin:'10 min: só confira qual burocracia tem prazo mais próximo.'},'2027-1-1':{t:'Feriado de Ano Novo'},'2027-1-18':{t:'Feriado: Martin Luther King Jr.'},
+const X={'2026-12-30':{admin:'10 min: só confira qual burocracia tem prazo mais próximo.'},'2027-1-1':{t:'Feriado de Ano Novo'},'2027-1-7':{},'2027-1-17':{},'2027-1-18':{t:'Feriado: Martin Luther King Jr.'},
 '2027-2-28':{t:'Dia de decidir',x:'Dois simulados seguidos acima de 85%? Prova confirmada. Se não, remarque uma vez, conferindo antes o prazo.'},
 '2027-3-8':{study:'Revisão leve, 30 a 45 min. Nada de matéria nova.'},'2027-3-10':{study:'Última revisão, 30 min. Separe documento e autorização da prova.'},'2027-3-11':{rest:'Sem estudo. Descanse e durma cedo.'}};
 const li=a=>`<ul class="ex">${a.map(x=>`<li>${x}</li>`).join('')}</ul>`,end='Termine cada série com 2 ou 3 repetições sobrando.';
@@ -150,9 +164,9 @@ const plan={'2027-1-5':['gym',A(2,8,20,8,14,'Volta com carga baixa.')],'2027-1-8
 for(const d in plan)(X[d]??={})[plan[d][0]]=plan[d][1];
 // Reading plan for the Jeppesen Private Pilot book: [section, part of it] per study day.
 const SEC={'6C':'Weather Hazards','1C':'Introduction to Human Factors','2A':'Airplanes','2B':'The Powerplant and Related Systems','2C':'Flight Instruments','3A':'Four Forces of Flight','3B':'Stability','3C':'Aerodynamics of Maneuvering Flight','4A':'Safety of Flight','4B':'Airports','4C':'Aeronautical Charts','4D':'Airspace','5A':'ATC Services','5B':'Radio Procedures','5C':'Sources of Flight Information','7B':'Aviation Weather Reports and Forecasts','7C':'Graphic Weather Products','7D':'Sources of Weather Information','8A':'Predicting Performance','8B':'Weight and Balance','8C':'Flight Computers','9A':'Pilotage and Dead Reckoning','9B':'VOR Navigation','9C':'Satellite Navigation (GPS)','10A':'Aviation Physiology','10B':'Single-Pilot Resource Management','11A':'The Flight Planning Process','11B':'The Flight'};
-const a1='primeira parte',a2='terminar e fazer os exercícios',al='leitura e exercícios',mix='Feche com 10 questões misturadas.',reg='Feche com 10 questões de regulamentos no ASA.';
-const read={'2027-1-4':[[['6C',al]],reg],'2027-1-6':[[['7B',al]],''],'2027-1-7':[[['7C',al]],''],'2027-1-10':[[['7D',al]],'Se sobrar tempo, faça um stage check de weather no PPL Progress. Se a Parte III atrasou, use este dia para terminar.'],
-'2027-1-11':[[['2A',al]],reg],'2027-1-13':[[['2B',a1]],mix],'2027-1-14':[[['2B',a2],['2C',a1]],''],'2027-1-17':[[['2C',a2]],mix],
+const a1='primeira parte',a2='terminar e fazer os exercícios',al='leitura e exercícios',mix='Antes, as revisões vencidas no PPL Progress, uns 10 a 15 min.',reg='Feche com 10 questões de regulamentos no ASA.';
+const read={'2027-1-4':[[['7C',al]],reg],'2027-1-6':[[['7D',al]],mix],'2027-1-10':[[['2A',al]],mix],
+'2027-1-11':[[['2B',a1]],reg],'2027-1-13':[[['2B',a2],['2C',a1]],''],'2027-1-14':[[['2C',a2]],mix],
 '2027-1-18':[[['3A',al]],reg],'2027-1-19':[[['3B',al]],mix],'2027-1-20':[[['3C',a1]],mix],'2027-1-21':[[['3C',a2]],mix],'2027-1-24':[[['4A',al]],mix],
 '2027-1-25':[[['4B',a1]],reg],'2027-1-26':[[['4B',a2],['4C',a1]],''],'2027-1-27':[[['4C',a2]],mix],'2027-1-28':[[['4D',a1]],mix],
 '2027-2-1':[[['4D',a2],['5A',a1]],reg],'2027-2-2':[[['5A',a2]],mix],'2027-2-3':[[['5B',a1]],mix],'2027-2-4':[[['5B',a2]],mix],'2027-2-7':[[['5C',al]],mix],
@@ -160,19 +174,36 @@ const read={'2027-1-4':[[['6C',al]],reg],'2027-1-6':[[['7B',al]],''],'2027-1-7':
 '2027-2-15':[[['9A',a1]],reg],'2027-2-16':[[['9A',a2],['9B',a1]],''],'2027-2-17':[[['9B',a2]],mix],'2027-2-18':[[['9C',al]],mix],
 '2027-2-22':[[['1C',al]],reg],'2027-2-23':[[['10A',al]],mix],'2027-2-24':[[['10B',al]],mix],'2027-2-25':[[['11A',al],['11B',al]],''],
 '2027-3-1':[[],'Regulamentos: questões do ASA e revisão dos erros. Se faltou alguma seção do livro, ela vem primeiro.'],'2027-3-2':[[],'Sua categoria mais fraca nos simulados: reler a seção e refazer as questões erradas.'],'2027-3-3':[[],'Sua segunda categoria mais fraca: reler a seção e refazer as questões erradas.'],'2027-3-4':[[],'Questões misturadas, só das que você já errou.']};
-for(const d in read){const[q,w]=read[d];(X[d]??={}).study=q.length?`<b>Livro, 45 a 60 min.</b>`+li(q.map(([c,h])=>`${c}, ${SEC[c]}: ${h}`))+w:w}
+for(const d in read){const[q,w]=read[d];(X[d]??={}).study=q.length?`<b>Livro, cerca de 1h</b> com o resumo e as questões.`+li(q.map(([c,h])=>`${c}, ${SEC[c]}: ${h}`))+w:w}
+// What was really studied (from the PPL Progress log): the day gets its study icon ticked.
+const REG={'2026-12-30':'<b>Feito:</b> 6A, 4 de 4, e 6B, 29 de 33.','2027-1-1':'<b>Feito:</b> 6C, 30 de 32, e 7B, 27 de 31. Foram 63 questões, 90% certas.'};
+for(const d in REG)(X[d]??={}).study=REG[d];
+// Stage check of each finished chapter: it opens the next study day. Two have a day of their own.
+const SC={'2027-1-2':6,'2027-1-7':7,'2027-1-17':2,'2027-1-24':3,'2027-2-2':4,'2027-2-8':5,'2027-2-15':8,'2027-2-22':9,'2027-2-25':10};
+for(const d in SC)(X[d]??={}).stage=`<b>Stage check do capítulo ${SC[d]}, uns 45 min.</b> 30 questões no PPL Progress e a revisão dos erros.${read[d]?' Vem antes do livro. Se o dia ficar longo, faça só ele e passe a seção para o próximo.':''}`;
+// Days whose activities differ from the pattern of their week.
+const OV={'2026-12-30':'study admin','2027-1-1':'study'};
+for(const d in SC)OV[d]=d==='2027-1-2'||!read[d]?'stage':'stage study';
+for(const d of ['2027-2-2','2027-2-25'])OV[d]+=' gym';
 const D=['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'],DL=['Segunda','Terça','Quarta','Quinta','Sexta','Sábado','Domingo'],M=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
 const at=n=>new Date(2026,11,28+n,12),n0=new Date(),idx=Math.round((new Date(n0.getFullYear(),n0.getMonth(),n0.getDate(),12)-at(0))/864e5);
-const info=n=>{const d=at(n),w=weeks[Math.floor(n/7)];return{d,k:w[2][n%7].split(' '),x:X[`${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`]||{},nm:`${DL[n%7]}, ${d.getDate()} ${M[d.getMonth()]}`}};
+const info=n=>{const d=at(n),w=weeks[Math.floor(n/7)];const id=`${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`;return{d,k:(OV[id]||w[2][n%7]).split(' '),x:X[id]||{},nm:`${DL[n%7]}, ${d.getDate()} ${M[d.getMonth()]}`}};
 const KEY='plano-calendar-v1';let done={};try{done=JSON.parse(localStorage.getItem(KEY))||{}}catch{}
 // Training days synced from Strava (strava.json): only the kind of activity per day.
 let S={};const TR=['gym','run','ride'],hits=n=>(S[iso(n)]||[]).filter(k=>TR.includes(k));
-const isDone=n=>{const k=iso(n);if(k in done)return!!done[k];const h=hits(n);return h.length>0&&info(n).k.every(x=>x==='admin'||h.includes(x))};
+const isDone=n=>{const k=iso(n);if(k in done)return!!done[k];const h=[...hits(n),...(REG[k]?['study']:[])];return h.length>0&&info(n).k.every(x=>x==='admin'||h.includes(x))};
 const iso=n=>{const d=at(n);return`${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`};
 const out=['','','','',''].map(()=>`<div class="wk hd">${D.map(x=>`<span>${x}</span>`).join('')}</div>`);
 weeks.forEach((w,i)=>{out[w[0]]+=(w[1]?`<p class="th">${w[1]}</p>`:'')+`<div class="wk" id="w${i}">`+w[2].map((_,j)=>{const n=i*7+j,o=info(n),g=o.d.getDate();
-return`<button class="d ${/rest|off/.test(o.k[0])?'free':''} ${o.k[0]==='exam'?'big':''} ${n<idx?'past':''} ${n===idx?'now':''} ${isDone(n)?'done':''}" ${n===idx?'aria-current="date"':''} data-n="${n}" aria-expanded="false" aria-label="${o.nm}: ${o.k.map(k=>N[k]).join(', ')}"><b>${g===1?`1 ${M[o.d.getMonth()]}`:g}</b><span class="ic">${o.k.map(k=>`<span data-k="${k}">${ic(k)}<i class="nm" style="font-style:normal">${N[k]}</i></span>`).join('')}</span>${n===idx?'<span class="tag">Hoje</span>':''}<span class="ok">${ic('check')}</span></button>`}).join('')+'</div>'});
+return`<button class="d ${/rest|off/.test(o.k[0])?'free':o.k.includes('stage')?'chk':o.k[0]==='sim'?'tst':''} ${o.k[0]==='exam'?'big':''} ${n<idx?'past':''} ${n===idx?'now':''} ${isDone(n)?'done':''}" ${n===idx?'aria-current="date"':''} data-n="${n}" aria-expanded="false" aria-label="${o.nm}: ${o.k.map(k=>N[k]).join(', ')}"><b>${g===1?`1 ${M[o.d.getMonth()]}`:g}</b><span class="ic">${o.k.map(k=>`<span data-k="${k}" ${k==='study'&&REG[iso(n)]?'class="hit"':''}>${ic(k)}<i class="nm" style="font-style:normal">${N[k]}</i></span>`).join('')}</span>${n===idx?'<span class="tag">Hoje</span>':''}<span class="ok">${ic('check')}</span></button>`}).join('')+'</div>'});
 out.forEach((h,p)=>$(`[data-p="${p}"]`).innerHTML=h);
+// Phases of the flight: [name, first day, last day, colour]. The bar and the sky show where you are.
+const PH=[['Táxi',0,6,'#b9c2cd'],['Decolagem',7,20,'#ff9f5a'],['Subida',21,48,'#6cc0f5'],['Cruzeiro e pouso',49,74,'#3f8fe0'],['No pátio',75,90,'#ffd866']];
+const ph=Math.max(0,PH.findIndex(x=>idx<=x[2])),here=idx>90?4:ph;
+document.documentElement.dataset.ph=here;
+$('#ph').innerHTML=PH.map(([t,a,b,c],i)=>{const on=idx>=a&&idx<=b;return`<button type="button" data-ph="${i}" class="${idx>b?'past':on?'here':''}" ${on?'aria-current="step"':''} style="--c:${c};--at:${on?Math.round((idx-a+.5)/(b-a+1)*100):0}%"><i></i>${t}</button>`}).join('');
+if(idx>=0&&idx<91)$(`.p${here+1} h2`).insertAdjacentHTML('beforeend','<span class="wh">Você está aqui</span>');
+$('#ph').addEventListener('click',e=>{const b=e.target.closest('button');if(b)$(`.p${+b.dataset.ph+1}`).scrollIntoView({block:'start'})});
 let cur=-1;
 const open=n=>{$('.det')?.remove();const old=$('.d.on');if(old){old.classList.remove('on');old.setAttribute('aria-expanded','false')}
 if(n===cur){cur=-1;return}cur=n;const o=info(n),b=$(`[data-n="${n}"]`);b.classList.add('on');b.setAttribute('aria-expanded','true');
@@ -183,7 +214,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&new Date(
 $('main').addEventListener('click',e=>{if(e.target.closest('#mark')){const k=iso(cur);done[k]=isDone(cur)?0:1;try{localStorage.setItem(KEY,JSON.stringify(done))}catch{}paint();return}
 const b=e.target.closest('.d');if(b)open(+b.dataset.n)});
 // Book map, in reading order: [part, [[chapter, sections, first day index, dates]]].
-const book=[['Parte III, Aviation Weather',[['6. Meteorology for Pilots','só C',7,'4 jan'],['7. Interpreting Weather Data','B, C, D',9,'6 a 10 jan']]],['Parte I, Fundamentals of Flight',[['2. Airplane Systems','A, B, C',14,'11 a 17 jan'],['3. Aerodynamic Principles','A, B, C',21,'18 a 21 jan'],['1. Discovering Aviation','só C',56,'22 fev']]],['Parte II, Flight Operations',[['4. The Flight Environment','A, B, C, D',27,'24 jan a 1 fev'],['5. Communication and Flight Information','A, B, C',35,'1 a 7 fev']]],['Parte IV, Performance and Navigation',[['8. Airplane Performance','A, B, C',42,'8 a 11 fev'],['9. Navigation','A, B, C',49,'15 a 18 fev']]],['Parte V, Integrating Pilot Knowledge and Skills',[['10. Applying Human Factors Principles','A, B',57,'23 a 24 fev'],['11. Flying Cross-Country','A, B',59,'25 fev']]]];
+const book=[['Parte III, Aviation Weather',[['6. Meteorology for Pilots','A, B, C',4,'Feito'],['7. Interpreting Weather Data','B, C, D',7,'1 a 6 jan']]],['Parte I, Fundamentals of Flight',[['2. Airplane Systems','A, B, C',13,'10 a 14 jan'],['3. Aerodynamic Principles','A, B, C',21,'18 a 21 jan'],['1. Discovering Aviation','só C',56,'22 fev']]],['Parte II, Flight Operations',[['4. The Flight Environment','A, B, C, D',27,'24 jan a 1 fev'],['5. Communication and Flight Information','A, B, C',35,'1 a 7 fev']]],['Parte IV, Performance and Navigation',[['8. Airplane Performance','A, B, C',42,'8 a 11 fev'],['9. Navigation','A, B, C',49,'15 a 18 fev']]],['Parte V, Integrating Pilot Knowledge and Skills',[['10. Applying Human Factors Principles','A, B',57,'23 a 24 fev'],['11. Flying Cross-Country','A, B',59,'25 fev']]]];
 $('#book').innerHTML=book.map(([h,c])=>`<h3>${h}</h3><ol>${c.map(([t,q,n,w])=>`<li><button class="ch" type="button" data-go="${n}"><span>${t}<br>${/^só/.test(q)?'Seção: C':'Seções: '+q}</span><span>${w}</span></button></li>`).join('')}</ol>`).join('');
 $('#book').addEventListener('click',e=>{const b=e.target.closest('.ch');if(!b)return;const n=+b.dataset.go;if(cur!==n)open(n);const t=$(`[data-n="${n}"]`);t.scrollIntoView({block:'center'});t.focus({preventScroll:true})});
 if(idx>=0&&idx<91)open(idx);
