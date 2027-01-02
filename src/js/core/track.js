@@ -82,7 +82,7 @@ const Track = (() => {
     ['5C', 'Sources of Flight Information', 344, 15, 7, 0.8, ['Enroute Flight and Navigation']],
     ['6A', 'Basic Weather Theory', 360, 15, 2, 1, ['Weather'], 4],
     ['6B', 'Weather Patterns', 375, 19, 9, 1, ['Weather'], 33],
-    ['6C', 'Weather Hazards', 394, 18, 9, 1, ['Weather']],
+    ['6C', 'Weather Hazards', 394, 18, 9, 1, ['Weather'], 32],
     ['7B', 'Aviation Weather Reports and Forecasts', 416, 16, 10, 1.6, ['Weather Service']],
     ['7C', 'Graphic Weather Products', 432, 17, 4, 1.6, ['Weather Service']],
     ['7D', 'Sources of Weather Information', 449, 14, 7, 1, ['Weather Service']],

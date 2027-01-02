@@ -26,4 +26,12 @@ const JEPP_LOG = [
     missed: { '6-6': 'B', '6-13': '?', '6-15': 'A', '6-25': 'A' },
     status: 'Very Comfortable',
   },
+  {
+    id: 'jp:2027-01-01:6C',
+    date: '2027-01-01',
+    section: '6C',
+    asked: '6-38/6-69',
+    missed: { '6-58': 'B', '6-68': 'B' },
+    status: 'Very Comfortable',
+  },
 ];
