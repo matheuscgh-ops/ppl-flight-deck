@@ -82,7 +82,7 @@ with sync_playwright() as p:
     D = ev("({log:JEPP_LOG,bank:JEPP_QUESTIONS.map(q=>({id:q.id,s:q.section,n:q.options.length,u:new Set(q.options).size,r:q.read})),top:TOPICS.map(x=>({code:x.code,q:x.q,known:x.known,pages:x.pages,at:x.at,ch:x.chapter})),ev:state.events,sc:state.scores,today:todayISO(),dl:state.deadline})")
     T = D['top']; ix = {x['code']: i for i, x in enumerate(T)}
     check('the 30 sections cover 600 pages of the theory book', sum(x['pages'] for x in T) == 600)
-    check('every known count matches the questions in the bank, numbered with no gap', all(len([q for q in D['bank'] if q['s'] == x['code']]) == x['known'] for x in T if x['known']) and [int(q['id'].split('-')[1]) for q in D['bank']] == list(range(1, len(D['bank']) + 1)))
+    check('every known count matches the questions in the bank, numbered with no gap', all(len([q for q in D['bank'] if q['s'] == x['code']]) == x['known'] for x in T if x['known']) and all([int(q['id'].split('-')[1]) for q in D['bank'] if q['id'].split('-')[0] == str(c)] == list(range(1, sum(q['id'].split('-')[0] == str(c) for q in D['bank']) + 1)) for c in range(1, 11)) and all(q['id'].split('-')[0] == q['s'][0] for q in D['bank'] if q['s'][:2] != '10'))
     check('every question has 3 different options and a page inside its section', all(q['n'] == q['u'] == 3 and T[ix[q['s']]]['at'] <= q['r'][0] < T[ix[q['s']]]['at'] + T[ix[q['s']]]['pages'] for q in D['bank']), [q for q in D['bank'] if not (q['n'] == q['u'] == 3 and T[ix[q['s']]]['at'] <= q['r'][0] < T[ix[q['s']]]['at'] + T[ix[q['s']]]['pages'])])
     ok = True; right = total = 0
     for s in D['log']:
@@ -156,7 +156,7 @@ with sync_playwright() as p:
     check('a question not seen for weeks weighs more than one answered today', n[1] > 2 * n[0], n)
     ev("goView('tests')"); pg.wait_for_timeout(150)
     check('the card is on the Practice tests tab, with sizes that fit the bank', pg.is_visible('#stageGo') and ev("[...document.querySelectorAll('#stageBody [data-sz]')].every(x=>+x.dataset.sz<=stagePool().length)"))
-    pg.click('#stageBody [data-sz="10"]'); f0 = ev("[blended().mu,forecast().mu,readiness().ok,forecastRecord().n]"); sc0 = ev("state.scores.join()"); e0 = ev("state.events.length"); q0 = ev("(state.qlog||[]).length")
+    pg.click('#stageBody [data-sz="10"]'); f0 = ev("[blended().mu,forecast().mu,readiness().checks.find(c=>c.k==='tests').ok,forecastRecord().n]"); sc0 = ev("state.scores.join()"); e0 = ev("state.events.length"); q0 = ev("(state.qlog||[]).length")
     pg.click('#stageGo'); pg.wait_for_timeout(100)
     check('no feedback while answering', pg.locator('#stBody .right, #stBody .wrong, #stBody .yes').count() == 0 and ev("document.querySelectorAll('.stnav button').length") == 10)
     for k in range(4): pg.click('#stBody [data-a="0"]'); pg.click('#stNext')
@@ -170,7 +170,7 @@ with sync_playwright() as p:
     check('the score goes to the practice tests: 7 of 10, blanks count as wrong', (x[0]['score'], x[0]['q'], x[0]['right'], x[0]['stage']) == (70, 10, 7, True) and sum(t['total'] for t in x[1]['topics']) == 10 and len(x[1]['misses']) == 3, x)
     check('the result shows the sections and the 3 misses with where to read', ev("document.querySelectorAll('#stBody .quizmiss').length") == 3 and '70%' in ev("$('#stBody').textContent")); pg.click('#stNext')
     check('every answer is in the history of its question; no session or card score was made up', ev("state.qlog.length") == q0 + 10 and ev("state.events.length") == e0 and ev("state.scores.join()") == sc0)
-    f1 = ev("[blended().mu,forecast().mu,readiness().ok,forecastRecord().n,blended().n]")
+    f1 = ev("[blended().mu,forecast().mu,readiness().checks.find(c=>c.k==='tests').ok,forecastRecord().n,blended().n]")
     check('a partial one is evidence for its sections only: not in the blend, the track record or the readiness check', near(f1[0], f1[1]) and f1[1] != f0[1] and f1[2] == f0[2] and f1[3] == 0 and f1[4] == 0, (f0, f1))
     check('its evidence weighs as a repeat', ev("evidenceOf(17,todayISO()).filter(o=>o.src==='exam').every(o=>o.attempt==='repeat')"))
     w = ev("""(()=>{state.tests.push({id:'F',date:todayISO(),q:60,score:88,right:53,exam:'zz',stage:true,cover:0.85,secs:1});clearModels();const r=[blended().n,Math.round(blended().testsAvg*100)];state.tests.pop();clearModels();return r})()""")
