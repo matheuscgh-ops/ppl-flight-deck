@@ -213,6 +213,8 @@ with sync_playwright() as p:
     check('the old defaults are replaced once; 40 chosen later stays', ev("[normalize({...JSON.parse(JSON.stringify(state)),settings:{minutes:180,qph:40,testEvery:3}}).settings,normalize({...JSON.parse(JSON.stringify(state)),settings:{minutes:180,qph:40,testEvery:3,qphV:2}}).settings].map(s=>[s.qph,s.testEvery])") == [[60, 7], [40, 3]])
     ev("goView('dash')"); pg.wait_for_timeout(100)
     check("it is highlighted on top of today's list and of the Plan tab, not repeated as a row", ev("$('#stageTop .stpend b').textContent").endswith('Chapter 6') and ev("document.querySelectorAll('#stagePlan .stpend,#sugg [data-pt]').length") in (0, 1) and ev("document.querySelectorAll('#sugg [data-pt]').length") == 0)
+    pg.set_viewport_size({'width': 390, 'height': 844}); ev("goView('plan')"); pg.wait_for_timeout(150)
+    check('on a phone the card on the Plan tab has the full width', ev("$('#stagePlan .stpend').offsetWidth/$('#pwWeekBox').clientWidth") > 0.9); pg.set_viewport_size({'width': 1440, 'height': 900}); ev("goView('dash')"); pg.wait_for_timeout(150)
     pg.click('#stageTop [data-stday="0"]'); pg.wait_for_timeout(100)
     check('"Not today" takes it out of the plan but not off the list; a reload remembers', ev("todayPlan().items.some(x=>x.kind==='test')") is False and pg.is_visible('#stageTop .stpend.off') and (pg.reload() or pg.wait_for_timeout(300) or True) and pg.is_visible('#stageTop .stpend.off'))
     pg.click('#stageTop [data-stday="1"]'); pg.wait_for_timeout(100); check('and it can be put back', ev("todayPlan().items[0].kind") == 'test')

@@ -533,11 +533,6 @@
 }
 
 /* ===== the pending stage check (today's list, Plan tab) and the breaks of a long block ===== */
-#stagePlan {
-  grid-column: 1 / -1;
-  flex: 1 1 100%;
-  order: 0;
-}
 #stagePlan:empty,
 #stageTop:empty {
   display: none;
