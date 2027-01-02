@@ -26,7 +26,7 @@ const PlanView = (() => {
       ? 'data-pt="1"'
       : it.kind === 'notes'
         ? `data-errs="1" data-cid="${esc(it.id)}"`
-        : it.kind === 'custom' || it.kind === 'reflect' || it.kind === 'break'
+        : it.kind === 'custom' || it.kind === 'reflect'
           ? `data-cid="${esc(it.id)}"`
           : `data-q="${it.i}"`;
   /* why a topic is suggested: the activity, then the main reasons — only what the data supports (a % of unknown
@@ -99,7 +99,7 @@ const PlanView = (() => {
       ? rows
           .map(
             it =>
-              `<div class="qrow${it.done ? ' done' : ''}" ${rowAttr(it)} title="${esc(whyText(it, true) || t('reason_' + it.reason))}">${checkBtn(it)}<span class="qt">${it.start != null ? `<small class="qtime">${clockOf(it.start)}</small>` : ''}${esc(rowName(it))}${noteBtn(it)}${it.kind === 'topic' && asaShort(it.i) ? `<small class="qasa">${esc(asaShort(it.i))}</small>` : ''}${it.kind === 'topic' && !it.done && whyText(it) ? `<small class="qwhy">${esc(whyText(it))}</small>` : ''}</span><span class="pq">${it.n ? it.n + ' q' : it.kind === 'custom' || it.kind === 'reflect' || it.kind === 'notes' || it.kind === 'break' ? fmtMin(it.min) : ''}</span><span class="rchip ${it.reason}">${esc(t('rs_' + it.reason))}</span></div>`
+              `<div class="qrow${it.done ? ' done' : ''}" ${rowAttr(it)} title="${esc(whyText(it, true) || t('reason_' + it.reason))}">${checkBtn(it)}<span class="qt">${it.start != null ? `<small class="qtime">${clockOf(it.start)}</small>` : ''}${esc(rowName(it))}${noteBtn(it)}${it.kind === 'topic' && asaShort(it.i) ? `<small class="qasa">${esc(asaShort(it.i))}</small>` : ''}${it.kind === 'topic' && !it.done && whyText(it) ? `<small class="qwhy">${esc(whyText(it))}</small>` : ''}</span><span class="pq">${it.n ? it.n + ' q' : it.kind === 'custom' || it.kind === 'reflect' || it.kind === 'notes' ? fmtMin(it.min) : ''}</span><span class="rchip ${it.reason}">${esc(t('rs_' + it.reason))}</span></div>`
           )
           .join('')
       : `<div class="muted">${esc(t(fromPlan ? 'planRestDay' : 'allClear'))}</div>`;

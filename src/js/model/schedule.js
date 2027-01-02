@@ -70,7 +70,6 @@ const Schedule = (() => {
 
   function itemDone(it) {
     if (it.check) return true;
-    if (it.kind === 'break') return it.date < todayISO();
     if (it.kind === 'custom' || it.kind === 'reflect' || it.kind === 'notes') return false;
     /* a topic whose Kanban card you ticked "done today" on that day counts as done */
     if (it.kind === 'topic' && (state.cardChecks || {})[it.i] === it.date) return true;
@@ -159,7 +158,7 @@ const Schedule = (() => {
   }
 
   /* trimming to make room: the least valuable per minute goes first */
-  const density = c => (c.kind === 'test' || c.forced ? Infinity : c.value / Math.max(0.1, c.n * c.per));
+  const density = c => (c.kind === 'test' || c.forced ? Infinity : c.dens || c.value / Math.max(0.1, c.n * c.per));
 
   /* ---------- error review (reflection) ----------
      Expected misses of a topic chunk = questions × (1 − p) × difficulty (a test counts 60 × (1 − p)).
@@ -169,7 +168,8 @@ const Schedule = (() => {
     REFLECT_SHARE = 0.25,
     REFLECT_FROM = 3,
     LEFTOVER_TOPIC = 20,
-    MIN_ITEM = 10;
+    MIN_ITEM = 10,
+    CRUMB = 10;
   const missesOf = c => c.n * (1 - (c.p ?? 0.5)) * (c.kind === 'test' ? 1 : c.diff || 1);
   function reflectFor(pick, cap) {
     const st = settings(),
@@ -220,9 +220,6 @@ const Schedule = (() => {
      in proportion to each topic's expected misses). Topics are trimmed (easiest first) to make room for the reviews in
      the same block; only when that is impossible (a practice test or a topic that cannot shrink fills the block) does
      the whole review move to the start of the day's next block. */
-  const BREAK = 10,
-    STRETCH = 60,
-    BREAK_FROM = 90;
   function packDay(date, ranges, energy, stageOn) {
     /* the day before the exam and the exam day: at most 90 minutes, the first ones you blocked */
     if (examPhase(date) === 'lastday') {
@@ -345,7 +342,8 @@ const Schedule = (() => {
         pick = pick.sort((a, b) => density(b) - density(a)).slice(0, maxTopics);
         let left = capT - usedBy(pick);
         pick.forEach(c => {
-          if (c.kind !== 'topic') return;
+          /* Jeppesen: a review keeps its size, the freed time goes to the new section */
+          if (c.kind !== 'topic' || (JEPP && c.reason === 'due')) return;
           /* never past one session of the question bank (40 questions) */
           const more = Math.min(
             Math.min(c.full, MAX_SESSION, energyOf(mode).chunk) - c.n,
@@ -402,6 +400,25 @@ const Schedule = (() => {
           .find(x => x.kind === 'topic');
         pick = pick.filter(x => x !== c);
         R = reflectFor(pick, cap);
+      }
+      /* Jeppesen: no crumbs. A few questions of one more section go back to the section before it */
+      if (JEPP) {
+        const news = pick.filter(c => c.reason === 'new').sort((a, b) => b.dens - a.dens),
+          last = news.at(-1);
+        if (news.length > 1 && last.n < CRUMB && last.n < last.full) {
+          pick = pick.filter(c => c !== last);
+          R = reflectFor(pick, cap);
+          const c = news.at(-2),
+            most = Math.min(c.full, energyOf(mode).chunk);
+          while (c.n < most) {
+            c.n += 1;
+            R = reflectFor(pick, cap);
+            if (usedBy(pick) + R.min <= capT) continue;
+            c.n -= 1;
+            R = reflectFor(pick, cap);
+            break;
+          }
+        }
       }
       /* the order of the block follows the day's energy */
       pick = orderCands(pick, mode);
@@ -467,29 +484,7 @@ const Schedule = (() => {
         }
       }
     };
-    ranges.forEach(([s, e], bi) => {
-      const more = bi < ranges.length - 1;
-      if (!JEPP || e - s <= BREAK_FROM) return fill(s, e, more);
-      /* Jeppesen: a long block gets a 10-minute break about every hour, always between two items: a stage check is never cut */
-      for (let at = s; at < e;) {
-        const len = Math.max(STRETCH, stage ? Math.ceil(stage.n * stage.per) : 0),
-          end = e - at - len < 25 ? e : at + len,
-          from = out.length;
-        fill(at, end, more || end < e);
-        if (end === e) {
-          /* a break with nothing after it goes */
-          if (out.length === from && from && out[from - 1].kind === 'break') out.pop();
-          break;
-        }
-        const last = out.length > from ? out.at(-1).start + out.at(-1).min : at;
-        if (last === at) {
-          if (from && out[from - 1].kind === 'break') out.pop();
-          break;
-        }
-        out.push({ id: uid(), date, start: last, min: BREAK, kind: 'break', i: null, n: 0, reason: 'break' });
-        at = last + BREAK;
-      }
-    });
+    ranges.forEach(([s, e], bi) => fill(s, e, bi < ranges.length - 1));
     return out;
   }
 
@@ -517,7 +512,7 @@ const Schedule = (() => {
           /* a topic moved forward is placed once, on the first day it fits */
           if (carryNow) items.forEach(it => it.kind === 'topic' && carryNow.delete(it.i));
           items.forEach(it => {
-            if (it.kind === 'reflect' || it.kind === 'notes' || it.kind === 'break') return;
+            if (it.kind === 'reflect' || it.kind === 'notes') return;
             if (it.ch) simStage.add(it.ch);
             /* projected, never evidence: a test keeps the cadence (no score), a session repeats your current estimated
                mastery as its score (no floor) and is marked proj, so mastery, statistics and lists ignore it */
@@ -626,7 +621,6 @@ const Schedule = (() => {
     if (it.kind === 'custom') return it.label || t('wzCustomDefault');
     if (it.kind === 'reflect') return t('reflectName');
     if (it.kind === 'notes') return t('notesReviewName');
-    if (it.kind === 'break') return t('breakName');
     return TOPICS[it.i].name;
   }
   /* one topic: "Weather · 8 expected misses"; several (a review carried to the next block): "Weather 8 · NAS 4" */

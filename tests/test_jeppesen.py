@@ -184,7 +184,7 @@ with sync_playwright() as p:
     o = ev("normalize(JSON.parse(JSON.stringify(state)))"); check('it survives saving, sync and backup', o['tests'][0]['stage'] and o['exams'][0]['stage'] and o['tests'][0]['cover'] > 0)
     c.close()
 
-    # ---------- the pending stage check in the plan, the order of new sections, breaks ----------
+    # ---------- the pending stage check in the plan, the order of new sections ----------
     c = b.new_context(viewport={'width': 1440, 'height': 900}, timezone_id='America/Los_Angeles'); pg = page(c); ev = pg.evaluate; pg.goto(BASE + 'index.html'); pg.wait_for_timeout(350)
     ev("""(()=>{const T=todayISO(),six=TOPICS.map((x,i)=>i).filter(i=>TOPICS[i].chapter===6);state.tests=[];state.exams=[];state.qlog=[];state.plans=[];state.plan=null;state.paces=[];
       state.events=state.events.filter(e=>six.includes(e.topic)).map(e=>({...e,date:addDays(T,-3)}));state.notes=state.notes.filter(n=>six.includes(n.topic));
@@ -200,9 +200,10 @@ with sync_playwright() as p:
     low, off, lowon = PACK(R3, 'low'), PACK(R3, 'high', 'false'), PACK(R3, 'low', 'true')
     check('low energy or your own choice leaves it out and the reviews due come back; you can also put it in', not any(x['k'] == 'test' for x in low + off) and {'6A', '6B'} <= {x['c'] for x in off} and lowon[0]['k'] == 'test')
     R1 = [[1155, 1335]]; d = PACK(R1, 'high')
-    gaps = [x for x in d if x['k'] == 'break']
-    check('a 3-hour block gets breaks between items, none inside the test nor at the end', d[0]['min'] == 60 and len(gaps) == 2 and all(x['min'] == 10 for x in gaps) and d[-1]['k'] != 'break' and fits(d, R1), d)
-    check('no break up to 1 h 30, and the error notes are read once a day', not any(x['k'] == 'break' for x in PACK([[1155, 1245]], 'high', 'false')) and sum(x['k'] == 'notes' for x in off) == 1)
+    check('a 3-hour block runs straight through: the breaks are yours, between blocks', d[0]['min'] == 60 and {x['k'] for x in d} <= {'test', 'reflect', 'topic', 'notes'} and all(x['s'] + x['min'] == y['s'] for x, y in zip(d, d[1:])) and fits(d, R1), d)
+    nw = [x['c'] for x in PACK(R1, 'high', 'false') if x['r'] == 'new']; check('in a long block too, the next section comes first and is finished before another', nw[0] == '7B' and sum(x['n'] for x in PACK(R1, 'high', 'false') if x['c'] == '7B') >= ev("TOPICS.find(x=>x.code==='7B').q") - 4 or nw == ['7B'], nw)
+    check('the reviews due are not pushed out by a long new section, and no crumbs of another one are left', {'6A', '6B'} <= {x['c'] for x in PACK(R1, 'high', 'false')} and all(x['n'] >= 10 or x['n'] == ev(f"TOPICS.find(t=>t.code==='{x['c']}').q") for x in PACK(R1, 'high') + PACK(R1, 'high', 'false') if x['k'] == 'topic'))
+    check('the error notes are read once a day', sum(x['k'] == 'notes' for x in off) == 1)
     wk = ev("""(()=>{const T=todayISO(),b={};for(let k=0;k<9;k++)b[addDays(T,k)]=[[1140,1200],[1210,1270]];const o=suggestDays(Object.keys(b),b,{});
       return Object.values(o).map(l=>l.map(x=>({k:x.kind,ch:x.ch||0,c:x.i==null?'':TOPICS[x.i].code,r:x.reason,n:x.n})))})()""")
     news = []; [news.append(x['c']) for l in wk for x in l if x['r'] == 'new' and x['c'] not in news]; order = ev("JEPP_ORDER.slice(3)"); tests = [(k, x['ch']) for k, l in enumerate(wk) for x in l if x['k'] == 'test' and x['ch']]
@@ -230,8 +231,12 @@ with sync_playwright() as p:
     ev("(()=>{state.events.push({id:'rv',date:addDays(todayISO(),0),topic:TOPICS.findIndex(x=>x.code==='6B'),kind:'review',score:90,from:null,to:null,partial:false,demo:false});save();render()})()")
     check('reviewing a section later does not ask for another one', ev("stagePending().length") == 0)
     ev("(()=>{state.tests=[];state.exams=[];state.qlog=[];state.plans=[];state.plan=null;save();render();openWizard({mode:'edit',plan:{id:'Q',type:'daily',name:'',start:todayISO(),active:false,blocks:{[todayISO()]:[[1380,1410],[1415,1535]]},energy:{},items:[]}})})()"); pg.wait_for_timeout(100)
-    tip = ev("$('.wztips').textContent"); check('the time step says how long to reserve and what fits in the first block', '60 questions' in tip and '30 questions' in tip, tip)
+    TIP = lambda r: ev(f"(()=>{{openWizard({{mode:'edit',plan:{{id:'Q',type:'daily',name:'',start:todayISO(),active:false,blocks:{{[todayISO()]:{r}}},energy:{{}},items:[]}}}});return $('.wztips').textContent}})()")
+    a, z, n = TIP([[1380, 1455]]), TIP([[1380, 1440]]), TIP([[1380, 1395]])
+    check('the time step says how long a complete stage check takes, and warns when the block is short', all('1h 15m' in x for x in (a, z, n)) and 'all 60' in a and '45 of 60' in z and '10 of 60' in n, (a, z, n))
+    TIP([[1380, 1440]])
     pg.click('#wzNext'); pg.wait_for_timeout(100); w0 = ev("document.querySelectorAll('#wzBody .wzit.r-test').length"); pg.click('[data-wzst]'); pg.wait_for_timeout(100); w1 = ev("document.querySelectorAll('#wzBody .wzit.r-test').length"); pg.click('[data-wzst]'); pg.wait_for_timeout(100)
+    check('the topics step repeats the warning', '45 of 60' in ev("$('#wzBody .wztips').textContent"))
     check('the topics step has a stage check button per day', [w0, w1, ev("document.querySelectorAll('#wzBody .wzit.r-test').length")] == [1, 0, 1], (w0, w1))
     c.close()
 

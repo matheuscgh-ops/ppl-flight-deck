@@ -2683,11 +2683,8 @@ const Translations = (() => {
     tsAdd_jep: '＋ 別の模試を記録',
     volNote_jep: '各セッションとステージチェックで答えた問題数を数えます。',
   });
-  /* the stage check in the plan, and breaks (Jeppesen track) */
+  /* the stage check in the plan (Jeppesen track) */
   Object.assign(I18N.en, {
-    breakName: 'Break',
-    rs_break: 'break',
-    reason_break: 'Stand up, drink water, rest your eyes',
     rs_stage: 'stage check',
     reason_stage: 'Chapter finished: its stage check comes first',
     stPend: 'Stage check pending · Chapter {c}',
@@ -2699,16 +2696,17 @@ const Translations = (() => {
     stPendAdded: 'Stage check added to today',
     stPendSkipped: 'Left for the next session',
     stPendNoRoom: 'No free block today fits a stage check',
-    stTip: 'Stage check pending (chapter {c}): reserve about {t} for its {n} questions.',
-    stTipFits: 'In the time you marked: {n} questions.',
-    stTipNo: 'The time you marked is too short for it.',
     stStale:
       'This one was started before chapter {c} was finished and does not cover all of it. Discard it to start a complete one.',
+    stTip: 'Stage check due ({w}): all {n} questions and the review of your misses take about {t}.',
+    stTipFits: 'In the time you marked: all {n}.',
+    stTipPart:
+      'The time you marked holds {n} of {f} questions. For a complete one, mark a single block of at least {t}.',
+    stTipNo: 'The time you marked is too short for it: mark a block of at least {t}, or it stays for the next session.',
+    stTipCh: 'chapter {c}',
+    stTipAll: 'everything covered',
   });
   Object.assign(I18N.pt, {
-    breakName: 'Pausa',
-    rs_break: 'pausa',
-    reason_break: 'Levante, beba água, descanse a vista',
     rs_stage: 'stage check',
     reason_stage: 'Capítulo terminado: o stage check dele vem primeiro',
     stPend: 'Stage check pendente · Capítulo {c}',
@@ -2720,15 +2718,17 @@ const Translations = (() => {
     stPendAdded: 'Stage check incluído hoje',
     stPendSkipped: 'Fica para a próxima sessão',
     stPendNoRoom: 'Nenhum bloco livre de hoje comporta um stage check',
-    stTip: 'Stage check pendente (capítulo {c}): reserve cerca de {t} para as {n} questões.',
-    stTipFits: 'No tempo que você marcou: {n} questões.',
-    stTipNo: 'O tempo que você marcou é curto demais para ele.',
     stStale: 'Este começou antes de você terminar o capítulo {c} e não cobre tudo. Descarte para começar um completo.',
+    stTip: 'Stage check na vez ({w}): as {n} questões mais a revisão dos erros levam cerca de {t}.',
+    stTipFits: 'No tempo que você marcou cabem as {n}.',
+    stTipPart:
+      'No tempo que você marcou cabem {n} de {f} questões. Para o completo, marque um bloco único de pelo menos {t}.',
+    stTipNo:
+      'O tempo que você marcou é curto demais para ele: marque um bloco de pelo menos {t}, ou ele fica para a próxima sessão.',
+    stTipCh: 'capítulo {c}',
+    stTipAll: 'tudo que você já viu',
   });
   Object.assign(I18N.ja, {
-    breakName: '休憩',
-    rs_break: '休憩',
-    reason_break: '立って、水を飲んで、目を休める',
     rs_stage: 'ステージチェック',
     reason_stage: '章が完了：ステージチェックを最初に',
     stPend: 'ステージチェック待ち · 第{c}章',
@@ -2740,10 +2740,13 @@ const Translations = (() => {
     stPendAdded: '今日にステージチェックを追加しました',
     stPendSkipped: '次のセッションに回しました',
     stPendNoRoom: '今日の空き時間にはステージチェックが入りません',
-    stTip: 'ステージチェック待ち（第{c}章）：{n}問に約{t}を確保してください。',
-    stTipFits: '選んだ時間には{n}問入ります。',
-    stTipNo: '選んだ時間では短すぎます。',
     stStale: '第{c}章を終える前に始めたもので、全体をカバーしていません。破棄して最初から始めてください。',
+    stTip: 'ステージチェックの番です（{w}）：{n}問と間違いの見直しで約{t}かかります。',
+    stTipFits: '選んだ時間に{n}問すべて入ります。',
+    stTipPart: '選んだ時間に入るのは{f}問中{n}問です。すべて解くには{t}以上の連続した時間を選んでください。',
+    stTipNo: '選んだ時間では短すぎます。{t}以上の時間を選ぶか、次のセッションに回ります。',
+    stTipCh: '第{c}章',
+    stTipAll: '学習済みすべて',
   });
   return { I18N };
 })();
